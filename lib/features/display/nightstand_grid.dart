@@ -114,6 +114,22 @@ final class const GridLayoutSpec({
   int get columns => columnFractions.length;
   int get rows => rowFractions.length;
 
+  GridLayoutSpec copyWith({
+    List<double>? columnFractions,
+    List<double>? rowFractions,
+    List<GridSlot>? slots,
+    double? columnGap,
+    double? rowGap,
+  }) {
+    return GridLayoutSpec(
+      columnFractions: columnFractions ?? this.columnFractions,
+      rowFractions: rowFractions ?? this.rowFractions,
+      slots: slots ?? this.slots,
+      columnGap: columnGap ?? this.columnGap,
+      rowGap: rowGap ?? this.rowGap,
+    );
+  }
+
   Map<String, Object?> toJson() => {
         'columnFractions': columnFractions,
         'rowFractions': rowFractions,
@@ -159,6 +175,24 @@ final class const NightstandFace({
   required final GridLayoutSpec landscape,
   required final GridLayoutSpec portrait,
 }) {
+  static final List<NightstandFace> presets = [
+    NightstandFace.classicBedside(),
+    NightstandFace.splitDate(),
+  ];
+
+  NightstandFace copyWith({
+    String? id,
+    String? name,
+    GridLayoutSpec? landscape,
+    GridLayoutSpec? portrait,
+  }) {
+    return NightstandFace(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      landscape: landscape ?? this.landscape,
+      portrait: portrait ?? this.portrait,
+    );
+  }
   /// Default minimal bedside clock face.
   factory NightstandFace.classicBedside() => const NightstandFace(
         id: 'classic_bedside',

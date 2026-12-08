@@ -3,6 +3,12 @@ import 'package:noct/core/storage/storage.dart';
 import 'package:noct/features/clock/clock_controller.dart';
 import 'package:noct/features/display/display_controller.dart';
 
+/// Tags identifying [CircuitProvider] scopes across the widget tree.
+enum CircuitScope {
+  root,
+  faceEditor,
+}
+
 final defaultWires = <CircuitWire>[
   clockControllerWire,
   keyValueStoreWire,

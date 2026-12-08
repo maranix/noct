@@ -1,5 +1,6 @@
 import 'package:circuitry_flutter/circuitry_flutter.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:noct/app/routes.dart';
 import 'package:noct/core/theme/noct_theme.dart';
 import 'package:noct/features/clock/clock_controller.dart';
 import 'package:noct/features/display/display_controller.dart';
@@ -7,10 +8,15 @@ import 'package:noct/features/display/nightstand_grid.dart';
 
 /// Settings screen for clock formatting, orientation lock, and face presets.
 final class const SettingsScreen({super.key}) extends StatelessWidget {
-  static final List<NightstandFace> _presetFaces = [
-    NightstandFace.classicBedside(),
-    NightstandFace.splitDate(),
-  ];
+  static void _openFaceEditor(
+    BuildContext context, [
+    NightstandFace? initialFace,
+  ]) {
+    Navigator.of(context).pushNamed(
+      AppRoutes.faceEditor,
+      arguments: initialFace,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -25,6 +31,11 @@ final class const SettingsScreen({super.key}) extends StatelessWidget {
           builder: (context, display) => ListenableBuilder(
             listenable: Listenable.merge([clock, display]),
             builder: (context, _) {
+              final allFaces = display.allFaces;
+              final customIds = {
+                for (final f in display.customFaces) f.id,
+              };
+
               return ListView(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 20,
@@ -92,14 +103,12 @@ final class const SettingsScreen({super.key}) extends StatelessWidget {
                       groupValue: display.face.id,
                       onChanged: (id) {
                         if (id == null) return;
-                        final selected = _presetFaces.firstWhere(
-                          (f) => f.id == id,
-                        );
+                        final selected = allFaces.firstWhere((f) => f.id == id);
                         display.setFace(selected);
                       },
                       child: Column(
                         children: [
-                          for (var i = 0; i < _presetFaces.length; i++) ...[
+                          for (var i = 0; i < allFaces.length; i++) ...[
                             if (i > 0)
                               Divider(
                                 height: 1,
@@ -108,14 +117,50 @@ final class const SettingsScreen({super.key}) extends StatelessWidget {
                                 ),
                               ),
                             RadioListTile<String>(
-                              title: Text(_presetFaces[i].name),
+                              title: Text(allFaces[i].name),
                               subtitle: Text(
-                                '${_presetFaces[i].landscape.columns}x${_presetFaces[i].landscape.rows} landscape • '
-                                '${_presetFaces[i].portrait.columns}x${_presetFaces[i].portrait.rows} portrait',
+                                '${allFaces[i].landscape.columns}x${allFaces[i].landscape.rows} landscape • '
+                                '${allFaces[i].portrait.columns}x${allFaces[i].portrait.rows} portrait',
                               ),
-                              value: _presetFaces[i].id,
+                              value: allFaces[i].id,
+                              secondary: customIds.contains(allFaces[i].id)
+                                  ? Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        IconButton(
+                                          tooltip: 'Edit Face',
+                                          icon: const Icon(
+                                            Icons.edit_outlined,
+                                            size: 20,
+                                          ),
+                                          onPressed: () => _openFaceEditor(
+                                            context,
+                                            allFaces[i],
+                                          ),
+                                        ),
+                                        IconButton(
+                                          tooltip: 'Delete Face',
+                                          icon: const Icon(
+                                            Icons.delete_outline,
+                                            size: 20,
+                                          ),
+                                          onPressed: () => display
+                                              .deleteCustomFace(allFaces[i].id),
+                                        ),
+                                      ],
+                                    )
+                                  : null,
                             ),
                           ],
+                          Divider(
+                            height: 1,
+                            color: NoctColors.mutedText.withValues(alpha: 0.25),
+                          ),
+                          ListTile(
+                            leading: const Icon(Icons.add),
+                            title: const Text('Create Custom Face'),
+                            onTap: () => _openFaceEditor(context),
+                          ),
                         ],
                       ),
                     ),
