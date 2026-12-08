@@ -23,12 +23,7 @@ final class const NoctApp({super.key, required final List<CircuitWire> wires})
             AppRoutes.settings: (_) => const SettingsScreen(),
           },
         ),
-        CircuitBuilding() => MaterialApp(
-          title: 'Noct',
-          debugShowCheckedModeBanner: false,
-          theme: NoctTheme.dark(),
-          home: const Scaffold(),
-        ),
+        CircuitBuilding() => const ColoredBox(color: NoctColors.background),
         CircuitFailure(:final error) => MaterialApp(
           title: 'Noct',
           debugShowCheckedModeBanner: false,

@@ -5,6 +5,9 @@ import 'package:noct/core/storage/storage.dart';
 import 'package:noct/features/clock/clock_state.dart';
 
 /// Drives the live clock state, aligned to minute boundaries.
+///
+/// [use24HourFormat] sets the initial fallback value; any persisted value in
+/// [KeyValueStore] takes priority once loaded.
 final class ClockController extends ChangeNotifier {
   ClockController(this._store, {bool use24HourFormat = false})
     : _use24HourFormat = use24HourFormat,
@@ -16,8 +19,6 @@ final class ClockController extends ChangeNotifier {
     _scheduleNextTick();
   }
 
-  static const StorageKey<bool> _use24HourKey = .new('clock.use24HourFormat');
-
   final KeyValueStore _store;
   Timer? _timer;
   ClockState _state;
@@ -26,8 +27,10 @@ final class ClockController extends ChangeNotifier {
   ClockState get state => _state;
   bool get use24HourFormat => _use24HourFormat;
 
+  /// Loads persisted preferences from local storage, overriding the constructor
+  /// fallback when a saved value exists.
   Future<void> _load() async {
-    final saved = await _store.get(_use24HourKey);
+    final saved = await _store.get(AppStorageKey.clockUse24Hour.key);
     if (saved != null && saved != _use24HourFormat) {
       _use24HourFormat = saved;
       _refreshState();
@@ -37,7 +40,7 @@ final class ClockController extends ChangeNotifier {
   Future<void> toggleTimeFormat() async {
     _use24HourFormat = !_use24HourFormat;
     _refreshState();
-    await _store.set(_use24HourKey, _use24HourFormat);
+    await _store.set(AppStorageKey.clockUse24Hour.key, _use24HourFormat);
   }
 
   void _scheduleNextTick() {

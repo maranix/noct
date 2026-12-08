@@ -10,17 +10,17 @@ import 'package:noct/features/display/display_surface.dart';
 /// Long-press or double-tap anywhere to open [AppRoutes.settings] without
 /// cluttering the display with persistent UI chrome.
 final class const CompanionScreen({super.key}) extends StatelessWidget {
+  static void _openSettings(BuildContext context) {
+    Navigator.of(context).pushNamed(AppRoutes.settings);
+  }
+
   @override
   Widget build(BuildContext context) {
-    void openSettings() {
-      Navigator.of(context).pushNamed(AppRoutes.settings);
-    }
-
     return Scaffold(
       body: GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onLongPress: openSettings,
-        onDoubleTap: openSettings,
+        onLongPress: () => _openSettings(context),
+        onDoubleTap: () => _openSettings(context),
         child: SafeArea(
           child: CircuitBuilder<DisplayController>(
             builder: (context, display) => CircuitBuilder<ClockController>(
