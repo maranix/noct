@@ -1,14 +1,10 @@
 import 'package:noct/core/storage/key_value_store.dart';
 
-/// Centralized, type-safe storage keys for persisted Noct preferences.
-enum AppStorageKey<T extends Object> {
-  clockUse24Hour<bool>('clock.use24HourFormat'),
-  displayOrientation<String>('display.orientation'),
-  displayFace<Map<String, Object?>>('display.face');
+/// Centralized, type-safe storage keys (`location.component.configuration`).
+enum AppStorageKey<T extends Object>(final String _rawKey) {
+  clockUse24Hour<bool>('settings.clock.use24HourFormat'),
+  displayOrientation<String>('settings.display.orientation'),
+  displayFace<Map<String, Object?>>('settings.nightstand.face');
 
-  const AppStorageKey(this.rawKey);
-
-  final String rawKey;
-
-  StorageKey<T> get key => StorageKey<T>(rawKey);
+  StorageKey<T> get key => StorageKey<T>(_rawKey);
 }
