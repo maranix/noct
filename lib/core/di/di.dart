@@ -1,10 +1,12 @@
 import 'package:circuitry_flutter/circuitry_flutter.dart';
 import 'package:noct/core/storage/storage.dart';
 import 'package:noct/features/clock/clock_controller.dart';
+import 'package:noct/features/display/display_controller.dart';
 
 final defaultWires = <CircuitWire>[
   clockControllerWire,
   keyValueStoreWire,
+  displayControllerWire,
 ];
 
 final clockControllerWire = Wire(
@@ -15,4 +17,9 @@ final clockControllerWire = Wire(
 final keyValueStoreWire = Wire<KeyValueStore>(
   SharedPrefsStore.new,
   onDispose: (store) => store.close(),
+);
+
+final displayControllerWire = Wire.takes<KeyValueStore>().to(
+  DisplayController.new,
+  onDispose: (display) => display.dispose(),
 );

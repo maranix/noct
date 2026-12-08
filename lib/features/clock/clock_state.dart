@@ -46,11 +46,15 @@ final class const ClockState({
     return timestamp.hour < 12 ? 'AM' : 'PM';
   }
 
-  String get formattedDate {
-    final weekday = _weekdays[timestamp.weekday - 1];
-    final month = _months[timestamp.month - 1];
-    return '$weekday, $month ${timestamp.day}';
-  }
+  String get formattedWeekday => _weekdays[timestamp.weekday - 1];
+
+  String get formattedMonth => _months[timestamp.month - 1];
+
+  String get formattedDay => timestamp.day.toString();
+
+  String get formattedYear => timestamp.year.toString();
+
+  String get formattedDate => '$formattedWeekday, $formattedMonth $formattedDay';
 
   @override
   int get hashCode => Object.hash(timestamp, use24HourFormat);
