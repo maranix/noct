@@ -1,0 +1,17 @@
+include: package:flutter_lints/flutter.yaml
+
+plugins:
+  analyzer_kit: ^2.0.0
+
+analyzer:
+  exclude:
+    - build/**
+    - android/**
+    - ios/**
+    - web/**
+    - windows/**
+    - macos/**
+    - linux/**
+
+formatter:
+  trailing_commas: preserve

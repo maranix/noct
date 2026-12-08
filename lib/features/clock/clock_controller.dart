@@ -1,0 +1,57 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:noct/features/clock/clock_state.dart';
+
+/// Drives the live clock state, aligned to minute boundaries.
+final class ClockController extends ChangeNotifier {
+  ClockController({bool use24HourFormat = false})
+    : _use24HourFormat = use24HourFormat,
+      _state = ClockState(
+        timestamp: DateTime.now(),
+        use24HourFormat: use24HourFormat,
+      ) {
+    _scheduleNextTick();
+  }
+
+  Timer? _timer;
+  ClockState _state;
+  bool _use24HourFormat;
+
+  ClockState get state => _state;
+  bool get use24HourFormat => _use24HourFormat;
+
+  void toggleTimeFormat() {
+    _use24HourFormat = !_use24HourFormat;
+    _refreshState();
+  }
+
+  void _scheduleNextTick() {
+    final now = DateTime.now();
+    final msToNextMinute = (60 - now.second) * 1000 - now.millisecond;
+    _timer = Timer(
+      Duration(milliseconds: msToNextMinute <= 0 ? 60000 : msToNextMinute),
+      _onTick,
+    );
+  }
+
+  void _onTick() {
+    _refreshState();
+    _scheduleNextTick();
+  }
+
+  void _refreshState() {
+    _state = ClockState(
+      timestamp: DateTime.now(),
+      use24HourFormat: _use24HourFormat,
+    );
+    notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    _timer = null;
+    super.dispose();
+  }
+}
