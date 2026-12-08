@@ -9,9 +9,6 @@ final class DisplayController extends ChangeNotifier {
     _load();
   }
 
-  static const StorageKey<String> _orientationKey = .new('display.orientation');
-  static const StorageKey<Map<String, Object?>> _faceKey = .new('display.face');
-
   final KeyValueStore _store;
 
   DisplayOrientation _orientation = .auto;
@@ -21,8 +18,10 @@ final class DisplayController extends ChangeNotifier {
   NightstandFace get face => _face;
 
   Future<void> _load() async {
-    final savedOrientation = await _store.get(_orientationKey);
-    final savedFace = await _store.get(_faceKey);
+    final savedOrientation = await _store.get(
+      AppStorageKey.displayOrientation.key,
+    );
+    final savedFace = await _store.get(AppStorageKey.displayFace.key);
     var changed = false;
 
     if (savedOrientation != null) {
@@ -54,13 +53,13 @@ final class DisplayController extends ChangeNotifier {
     _orientation = orientation;
     notifyListeners();
     await _applySystemOrientation(orientation);
-    await _store.set(_orientationKey, orientation.name);
+    await _store.set(AppStorageKey.displayOrientation.key, orientation.name);
   }
 
   Future<void> setFace(NightstandFace face) async {
     _face = face;
     notifyListeners();
-    await _store.set(_faceKey, face.toJson());
+    await _store.set(AppStorageKey.displayFace.key, face.toJson());
   }
 
   Future<void> _applySystemOrientation(DisplayOrientation orientation) {

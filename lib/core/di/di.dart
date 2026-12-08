@@ -9,7 +9,7 @@ final defaultWires = <CircuitWire>[
   displayControllerWire,
 ];
 
-final clockControllerWire = Wire(
+final clockControllerWire = Wire.takes<KeyValueStore>().to(
   ClockController.new,
   onDispose: (clock) => clock.dispose(),
 );
