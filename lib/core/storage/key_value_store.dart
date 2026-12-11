@@ -51,7 +51,7 @@ abstract interface class KeyValueStore {
 }
 
 /// [SharedPreferencesAsync]-backed implementation of [KeyValueStore].
-final class SharedPrefsStore([SharedPreferencesAsync? prefs]) implements KeyValueStore {
+final class SharedPreferencesStore([SharedPreferencesAsync? prefs]) implements KeyValueStore {
   this : _prefs = prefs ?? .new();
 
   final SharedPreferencesAsync _prefs;
