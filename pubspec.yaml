@@ -30,4 +30,4 @@ flutter:
         - asset: assets/fonts/PlayfairDisplay-VariableFont_wght.ttf
     - family: Roboto Flex
       fonts:
-        - asset: assets/fonts/.RobotoFlex-VariableFont_GRAD,XOPQ,XTRA,YOPQ,YTAS,YTDE,YTFI,YTLC,YTUC,opsz,slnt,wdth,wght.ttf
+        - asset: assets/fonts/RobotoFlex-VariableFont_GRAD,XOPQ,XTRA,YOPQ,YTAS,YTDE,YTFI,YTLC,YTUC,opsz,slnt,wdth,wght.ttf

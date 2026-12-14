@@ -4,9 +4,7 @@ import 'package:noct/core/storage/storage.dart';
 /// Tags identifying [CircuitProvider] scopes across the App
 enum CircuitScope { root }
 
-final defaultWires = <CircuitWire>[
-  keyValueStoreWire,
-];
+final defaultWires = <CircuitWire>[keyValueStoreWire];
 
 final keyValueStoreWire = Wire<KeyValueStore>(
   SharedPreferencesStore.new,
