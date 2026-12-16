@@ -9,7 +9,7 @@ typedef TileBuilder = Widget Function(
 
 final class const LayoutNodeRenderer({
   super.key,
-  required final LayoutNode root,
+  required final LayoutNode node,
   required final TileBuilder builder,
 }) extends StatelessWidget {
   @override
@@ -19,7 +19,7 @@ final class const LayoutNodeRenderer({
         final maxWidth = constraints.maxWidth;
         final maxHeight = constraints.maxHeight;
 
-        final node = LayoutBounds.resolve(root, .full);
+        final node = LayoutBounds.resolve(this.node, .full);
 
         return Stack(
           children: [

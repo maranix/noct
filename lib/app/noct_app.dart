@@ -2,6 +2,7 @@ import 'package:circuitry_flutter/circuitry_flutter.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:noct/app/routes.dart';
 import 'package:noct/core/di/di.dart';
+import 'package:noct/features/home/home.dart';
 import 'package:noct/features/settings/settings_screen.dart';
 
 /// Root application widget for Noct.
@@ -16,8 +17,9 @@ final class const NoctApp({super.key, required final List<CircuitWire> wires})
         CircuitReady() => MaterialApp(
           title: 'Noct',
           debugShowCheckedModeBanner: false,
-          initialRoute: AppRoutes.settings,
+          initialRoute: AppRoutes.home,
           routes: {
+            AppRoutes.home: (_) => const HomeScreen(),
             AppRoutes.settings: (_) => const SettingsScreen(),
           },
         ),
