@@ -1,0 +1,40 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:noct/core/layout/layout.dart';
+
+typedef TileBuilder = Widget Function(
+  BuildContext context,
+  String tileId,
+  LayoutBounds bounds,
+);
+
+final class const LayoutNodeRenderer({
+  super.key,
+  required final LayoutNode root,
+  required final TileBuilder builder,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints constraints) {
+        final maxWidth = constraints.maxWidth;
+        final maxHeight = constraints.maxHeight;
+
+        final node = LayoutBounds.resolve(root, .full);
+
+        return Stack(
+          children: [
+            for (final entry in node.entries)
+              Positioned(
+                key: ValueKey(entry.key),
+                top: entry.value.y * maxHeight,
+                left: entry.value.x * maxWidth,
+                height: entry.value.height * maxHeight,
+                width: entry.value.width * maxWidth,
+                child: builder(context, entry.key, entry.value),
+              ),
+          ],
+        );
+      },
+    );
+  }
+}

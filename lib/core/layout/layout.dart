@@ -122,7 +122,7 @@ sealed class const LayoutNode() {
       ratio: ratio,
     );
 
-    final resolved = LayoutBounds.resolve(node, LayoutBounds.full);
+    final resolved = LayoutBounds.resolve(node, .full);
 
     // Check if we have exceeded the maxTiles limit
     if (resolved.length <= constraints.maxTiles) {
