@@ -24,8 +24,9 @@ final class const LayoutNodeRenderer({
         return Stack(
           children: [
             for (final entry in node.entries)
-              Positioned(
+              AnimatedPositioned(
                 key: ValueKey(entry.key),
+                duration: Durations.medium2,
                 top: entry.value.y * maxHeight,
                 left: entry.value.x * maxWidth,
                 height: entry.value.height * maxHeight,
