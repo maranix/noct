@@ -43,13 +43,19 @@ final class const _TileSlot({
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    final _ = context.select(
+    final isEditing = context.select(
       (HomeCubit cubit) => cubit.state.editTile == tile,
     );
 
-    return GestureDetector(
-      onLongPress: () => onEdit?.call(tile),
-      child: child,
+    return TapRegion(
+      enabled: isEditing,
+      onTapOutside: (event) {
+        context.read<HomeCubit>().resetEditTile();
+      },
+      child: GestureDetector(
+        onLongPress: () => onEdit?.call(tile),
+        child: child,
+      ),
     );
   }
 }

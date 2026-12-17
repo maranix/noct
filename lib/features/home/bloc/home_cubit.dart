@@ -42,12 +42,30 @@ final class HomeCubit() extends Cubit<HomeState> {
   this : super(.new());
 
   void editTile(Tile tile) {
+    if (state.editTile == tile) return;
+
     emit(state.copyWith(editTile: () => tile));
   }
 
   void resetEditTile() {
+    if (state.editTile == null) return;
+
     emit(state.copyWith(editTile: () => null));
   }
 
-  void splitTile(Tile tile, Tile newTile, SplitDirection dir) {}
+  void splitTile(Tile tile, Tile newTile, SplitDirection dir) {
+    final resolvedNode = state.rootNode.trySplitTile(
+      newTile: newTile,
+      targetTile: tile,
+      split: dir,
+    );
+
+    // This means there isn't enough space for `newTile`
+    //
+    // Optionally, an error can be thrown here and intercepted
+    // in the UI layer to simply display a message.
+    if (resolvedNode == null) return;
+
+    emit(state.copyWith(rootNode: resolvedNode));
+  }
 }
