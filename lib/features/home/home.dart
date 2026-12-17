@@ -2,7 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:noct/core/layout/layout.dart';
 import 'package:noct/core/layout/layout_renderer.dart';
-import 'package:noct/features/clock/widgets/default_clock_face.dart';
+import 'package:noct/features/clock/clock.dart';
 import 'package:noct/features/home/bloc/home_cubit.dart';
 
 final class const HomeScreen({super.key}) extends StatelessWidget {
@@ -19,9 +19,7 @@ final class const _HomeBody() extends StatelessWidget {
     return Scaffold(
       body: SafeArea(
         child: BlocBuilder<HomeCubit, HomeState>(
-          builder: (context, state) => LayoutCanvas(
-            node: state.rootNode,
-          ),
+          builder: (context, state) => LayoutCanvas(node: state.rootNode),
         ),
       ),
     );
@@ -34,8 +32,8 @@ final class const LayoutCanvas({super.key, required final LayoutNode node})
   Widget build(BuildContext context) {
     return LayoutNodeRenderer(
       node: node,
-      builder: (context, tileId, bounds) => switch (tileId) {
-        .clock => const DefaultClockFace(),
+      builder: (context, tile, bounds) => switch (tile) {
+        .clock => const ClockTile(),
       },
     );
   }
