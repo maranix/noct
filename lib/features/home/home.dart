@@ -5,6 +5,13 @@ import 'package:noct/core/layout/layout_renderer.dart';
 import 'package:noct/core/layout/tile_registry.dart';
 import 'package:noct/features/home/bloc/home_cubit.dart';
 
+typedef TileEditCallback = void Function(Tile);
+typedef TileSplitCallback = void Function(
+  Tile tile,
+  Tile newTile,
+  SplitDirection dir,
+);
+
 final class const HomeScreen({
   super.key,
   required final TileBuilder tileBuilder,
@@ -38,8 +45,8 @@ final class const _TileSlot({
   super.key,
   required final Tile tile,
   required final Widget child,
-  final void Function(Tile)? onEdit,
-  final void Function(Tile tile, Tile newTile, SplitDirection dir)? onSplit,
+  final TileEditCallback? onEdit,
+  final TileSplitCallback? onSplit,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
