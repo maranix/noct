@@ -1,6 +1,8 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:noct/core/layout/layout.dart';
 import 'package:noct/core/layout/layout_renderer.dart';
+import 'package:noct/core/layout/tile_registry.dart';
 import 'package:noct/features/home/bloc/home_cubit.dart';
 
 final class const HomeScreen({
@@ -19,6 +21,35 @@ final class const _HomeBody(final TileBuilder builder) extends StatelessWidget {
   Widget build(BuildContext context) {
     final node = context.select((HomeCubit cubit) => cubit.state.rootNode);
 
-    return LayoutNodeRenderer(node: node, builder: builder);
+    return LayoutNodeRenderer(
+      node: node,
+      builder: (context, tile, bounds) => _TileSlot(
+        key: ValueKey(tile.name),
+        tile: tile,
+        onEdit: context.read<HomeCubit>().editTile,
+        onSplit: context.read<HomeCubit>().splitTile,
+        child: builder(context, tile, bounds),
+      ),
+    );
+  }
+}
+
+final class const _TileSlot({
+  super.key,
+  required final Tile tile,
+  required final Widget child,
+  final void Function(Tile)? onEdit,
+  final void Function(Tile tile, Tile newTile, SplitDirection dir)? onSplit,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final _ = context.select(
+      (HomeCubit cubit) => cubit.state.editTile == tile,
+    );
+
+    return GestureDetector(
+      onLongPress: () => onEdit?.call(tile),
+      child: child,
+    );
   }
 }
