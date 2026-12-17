@@ -1,4 +1,5 @@
 import 'package:noct/core/annotations.dart';
+import 'package:noct/core/layout/tile_registry.dart';
 
 enum SplitDirection { vertical, horizontal }
 
@@ -20,11 +21,11 @@ final class const LayoutBounds({
 }) {
   static const full = LayoutBounds(x: 0, y: 0, width: 1, height: 1);
 
-  static Map<String, LayoutBounds> resolve(
+  static Map<Tile, LayoutBounds> resolve(
     LayoutNode node,
     LayoutBounds bounds,
   ) => switch (node) {
-    _LeafNode(:final tileId) => {tileId: bounds},
+    _LeafNode(:final tile) => {tile: bounds},
     _SplitNode(:final ratio, :final split, :final first, :final second) => () {
       final slice = bounds.slice(split, ratio);
 
@@ -39,7 +40,7 @@ final class const LayoutBounds({
       // recursing function and it populates/adds resolved node directly.
       //
       // We will avoid O(N) map allocations and O(N) merge as well.
-      return <String, LayoutBounds>{}
+      return <Tile, LayoutBounds>{}
         ..addAll(resolve(first, slice.first))
         ..addAll(resolve(second, slice.second));
     }(),
@@ -99,7 +100,7 @@ final class const LayoutBounds({
 }
 
 sealed class const LayoutNode() {
-  const factory leaf(String tileId) = _LeafNode;
+  const factory leaf(Tile tile) = _LeafNode;
 
   const factory split({
     required SplitDirection split,
@@ -109,15 +110,15 @@ sealed class const LayoutNode() {
   }) = _SplitNode;
 
   LayoutNode? trySplitTile({
-    required String newTileId,
-    required String targetTileId,
+    required Tile newTile,
+    required Tile targetTile,
     required SplitDirection split,
     double ratio = 0.5,
     LayoutConstraints constraints = _defaultLayoutConstraints,
   }) {
     final node = splitTile(
-      newTileId: newTileId,
-      targetTileId: targetTileId,
+      newTile: newTile,
+      targetTile: targetTile,
       split: split,
       ratio: ratio,
     );
@@ -136,12 +137,12 @@ sealed class const LayoutNode() {
     return null;
   }
 
-  LayoutNode? removeTile(String targetTileId) => switch (this) {
-    _LeafNode(:final tileId) when tileId == targetTileId => null,
+  LayoutNode? removeTile(Tile target) => switch (this) {
+    _LeafNode(:final tile) when tile == target => null,
     _LeafNode() => this,
     _SplitNode(:final split, :final ratio, :final first, :final second) => () {
-      final f = first.removeTile(targetTileId);
-      final s = second.removeTile(targetTileId);
+      final f = first.removeTile(target);
+      final s = second.removeTile(target);
 
       if (f == null) return s;
       if (s == null) return f;
@@ -151,16 +152,16 @@ sealed class const LayoutNode() {
   };
 
   LayoutNode splitTile({
-    required String newTileId,
-    required String targetTileId,
+    required Tile newTile,
+    required Tile targetTile,
     required SplitDirection split,
     double ratio = 0.5,
   }) => switch (this) {
-    _LeafNode(:final tileId) when tileId == targetTileId => .split(
+    _LeafNode(:final tile) when tile == targetTile => .split(
       split: split,
       ratio: ratio,
       first: this,
-      second: .leaf(newTileId),
+      second: .leaf(newTile),
     ),
     _LeafNode() => this,
     _SplitNode(
@@ -173,14 +174,14 @@ sealed class const LayoutNode() {
         split: nodeSplit,
         ratio: nodeRatio,
         first: first.splitTile(
-          newTileId: newTileId,
-          targetTileId: targetTileId,
+          newTile: newTile,
+          targetTile: targetTile,
           split: split,
           ratio: ratio,
         ),
         second: second.splitTile(
-          newTileId: newTileId,
-          targetTileId: targetTileId,
+          newTile: newTile,
+          targetTile: targetTile,
           split: split,
           ratio: ratio,
         ),
@@ -189,17 +190,17 @@ sealed class const LayoutNode() {
 }
 
 @equatable
-final class const _LeafNode(final String tileId) extends LayoutNode {
+final class const _LeafNode(final Tile tile) extends LayoutNode {
   @override
-  String toString() => 'LeafNode(tileId: $tileId)';
+  String toString() => 'LeafNode(tile: $tile)';
 
   @override
-  int get hashCode => tileId.hashCode;
+  int get hashCode => tile.hashCode;
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
-    return other is _LeafNode && other.tileId == tileId;
+    return other is _LeafNode && other.tile == tile;
   }
 }
 

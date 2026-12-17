@@ -1,9 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:noct/core/layout/layout.dart';
+import 'package:noct/core/layout/tile_registry.dart';
 
 typedef TileBuilder = Widget Function(
   BuildContext context,
-  String tileId,
+  Tile tile,
   LayoutBounds bounds,
 );
 

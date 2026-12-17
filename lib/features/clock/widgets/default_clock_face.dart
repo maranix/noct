@@ -2,7 +2,7 @@ import 'package:circuitry_flutter/circuitry_flutter.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:noct/core/clock/clock_service.dart';
-import 'package:noct/features/faces/clock/bloc/clock_cubit.dart';
+import 'package:noct/features/clock/bloc/clock_cubit.dart';
 
 final class const DefaultClockFace({super.key}) extends StatelessWidget {
   @override

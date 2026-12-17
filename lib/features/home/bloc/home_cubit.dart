@@ -7,7 +7,7 @@ import 'package:noct/core/ui_state.dart';
 @copyWith
 final class const HomeState({
   final UiState uiState = const .init(),
-  final LayoutNode rootNode = const .leaf('clock'),
+  final LayoutNode rootNode = const .leaf(.clock),
 }) {
   HomeState copyWith({
     UiState? uiState,
