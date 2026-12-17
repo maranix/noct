@@ -2,6 +2,9 @@ import 'package:circuitry_flutter/circuitry_flutter.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:noct/app/routes.dart';
 import 'package:noct/core/di/di.dart';
+import 'package:noct/core/layout/layout.dart';
+import 'package:noct/core/layout/tile_registry.dart';
+import 'package:noct/features/clock/clock.dart';
 import 'package:noct/features/home/home.dart';
 import 'package:noct/features/settings/settings_screen.dart';
 
@@ -19,7 +22,7 @@ final class const NoctApp({super.key, required final List<CircuitWire> wires})
           debugShowCheckedModeBanner: false,
           initialRoute: AppRoutes.home,
           routes: {
-            AppRoutes.home: (_) => const HomeScreen(),
+            AppRoutes.home: (_) => HomeScreen(tileBuilder: _tileBuilder),
             AppRoutes.settings: (_) => const SettingsScreen(),
           },
         ),
@@ -34,4 +37,9 @@ final class const NoctApp({super.key, required final List<CircuitWire> wires})
       },
     );
   }
+
+  Widget _tileBuilder(BuildContext context, Tile tile, LayoutBounds bounds) =>
+      switch (tile) {
+        .clock => const ClockTile(),
+      };
 }

@@ -19,7 +19,7 @@ final class const ClockTile({super.key}) extends StatelessWidget {
 final class const _ClockTileRenderer() extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    final textStyle = Theme.of(context).textTheme;
+    final textStyle = Theme.of(context).primaryTextTheme;
 
     return BlocBuilder<ClockCubit, DateTime>(
       builder: (context, time) => Center(
