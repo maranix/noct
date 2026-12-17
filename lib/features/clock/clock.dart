@@ -21,11 +21,15 @@ final class const _ClockTileRenderer() extends StatelessWidget {
   Widget build(BuildContext context) {
     final textStyle = Theme.of(context).primaryTextTheme;
 
+    final displayText = textStyle.displayLarge!;
+
     return BlocBuilder<ClockCubit, DateTime>(
       builder: (context, time) => Center(
-        child: Text(
-          "${time.hour}:${time.minute}",
-          style: textStyle.displayLarge,
+        child: FittedBox(
+          child: Text(
+            "${time.hour}:${time.minute}",
+            style: displayText.apply(fontSizeFactor: 2),
+          ),
         ),
       ),
     );
