@@ -3,6 +3,8 @@ import 'package:noct/core/layout/tile_registry.dart';
 
 enum SplitDirection { vertical, horizontal }
 
+typedef LayoutBoundsSlice = ({LayoutBounds first, LayoutBounds second});
+
 typedef LayoutConstraints = ({int maxTiles, double minWidth, double minHeight});
 
 const LayoutConstraints _defaultLayoutConstraints = (
@@ -21,35 +23,38 @@ final class const LayoutBounds({
 }) {
   static const full = LayoutBounds(x: 0, y: 0, width: 1, height: 1);
 
-  static Map<Tile, LayoutBounds> resolve(
-    LayoutNode node,
-    LayoutBounds bounds,
-  ) => switch (node) {
-    _LeafNode(:final tile) => {tile: bounds},
-    _SplitNode(:final ratio, :final split, :final first, :final second) => () {
+  static Map<Tile, LayoutBounds> resolve(LayoutNode node, LayoutBounds bounds) {
+    final map = <Tile, LayoutBounds>{};
+
+    _resolveInto(node: node, bounds: bounds, into: map);
+
+    return map;
+  }
+
+  static void _resolveInto({
+    required LayoutNode node,
+    required LayoutBounds bounds,
+    required Map<Tile, LayoutBounds> into,
+  }) => switch (node) {
+    _LeafNode(:final tile) => into[tile] = bounds,
+    _SplitNode(:final split, :final ratio, :final first, :final second) => () {
       final slice = bounds.slice(split, ratio);
 
-      // TODO: Optimization Path
-      //
-      // Right now it creates a brand new map on each recursing depth
-      // then merges maps as it unwinds from the call stack.
-      //
-      // Alternate suggestion:
-      //
-      // Create a helper function where a map reference is passed to the
-      // recursing function and it populates/adds resolved node directly.
-      //
-      // We will avoid O(N) map allocations and O(N) merge as well.
-      return <Tile, LayoutBounds>{}
-        ..addAll(resolve(first, slice.first))
-        ..addAll(resolve(second, slice.second));
+      _resolveInto(
+        node: first,
+        bounds: slice.first,
+        into: into,
+      );
+
+      _resolveInto(
+        node: second,
+        bounds: slice.second,
+        into: into,
+      );
     }(),
   };
 
-  ({LayoutBounds first, LayoutBounds second}) slice(
-    SplitDirection split,
-    double ratio,
-  ) {
+  LayoutBoundsSlice slice(SplitDirection split, double ratio) {
     if (split == .vertical) {
       final firstWidth = width * ratio;
       final secondWidth = width - firstWidth;
