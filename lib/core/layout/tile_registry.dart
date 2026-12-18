@@ -1,7 +1,9 @@
-enum Tile { clock }
+enum Tile(final String title) {
+  clock('Clock');
 
-abstract final class const TileRegistry() {
-  static const all = Tile.values;
+  static const all = values;
 
-  static const clocks = <Tile>[.clock];
+  static final titles = [for (final e in values) e.title];
 }
+
+abstract final class const TileRegistry();

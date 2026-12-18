@@ -114,7 +114,6 @@ void main() {
               width: 800,
               height: 400,
               child: LayoutNodeRenderer(
-                node: root,
                 tileBoundsMap: resolved,
                 tileChildrenMap: {
                   Tile.clock: SizedBox.expand(

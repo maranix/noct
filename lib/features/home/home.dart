@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:noct/app/tile_showcase.dart';
 import 'package:noct/core/layout/layout.dart';
 import 'package:noct/core/layout/layout_renderer.dart';
 import 'package:noct/core/layout/tile_controller.dart';
@@ -39,7 +40,6 @@ final class const _HomeBody(final TileBuilder builder) extends StatelessWidget {
     final resolved = LayoutBounds.resolve(node, .full);
 
     return LayoutNodeRenderer(
-      node: node,
       tileBoundsMap: resolved,
       tileChildrenMap: {
         for (final entry in resolved.entries)
@@ -93,9 +93,68 @@ class _TileSlotState extends State<_TileSlot> {
       onTapOutside: (event) {
         context.read<HomeCubit>().resetEditTile();
       },
-      child: GestureDetector(
-        onLongPress: () => widget.onEdit?.call(widget.tile),
-        child: widget.builder(context, widget.tile, _controller),
+      child: Column(
+        spacing: 4,
+        children: [
+          Expanded(
+            child: Row(
+              crossAxisAlignment: .stretch,
+              children: [
+                Expanded(
+                  child: GestureDetector(
+                    onTap: isEditing
+                        ? context.read<HomeCubit>().resetEditTile
+                        : null,
+                    onLongPress: () => widget.onEdit?.call(widget.tile),
+                    child: widget.builder(context, widget.tile, _controller),
+                  ),
+                ),
+                if (isEditing)
+                  SizedBox(
+                    width: 40,
+                    child: ElevatedButton(
+                      onPressed: () async {
+                        final splitTile = context.read<HomeCubit>().splitTile;
+
+                        final selectedTile = await showModalBottomSheet<Tile?>(
+                          context: context,
+                          builder: (context) => TileShowcase(
+                            onTileTap: Navigator.of(context).pop,
+                          ),
+                        );
+
+                        if (!mounted || selectedTile == null) return;
+                        splitTile(widget.tile, selectedTile, .vertical);
+                      },
+                      child: Icon(Icons.vertical_split_rounded),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+
+          if (isEditing)
+            SizedBox(
+              width: .infinity,
+              height: 40,
+              child: ElevatedButton(
+                onPressed: () async {
+                  final splitTile = context.read<HomeCubit>().splitTile;
+
+                  final selectedTile = await showModalBottomSheet<Tile?>(
+                    context: context,
+                    builder: (context) => TileShowcase(
+                      onTileTap: Navigator.of(context).pop,
+                    ),
+                  );
+
+                  if (!mounted || selectedTile == null) return;
+                  splitTile(widget.tile, selectedTile, .horizontal);
+                },
+                child: Icon(Icons.horizontal_split_rounded),
+              ),
+            ),
+        ],
       ),
     );
   }

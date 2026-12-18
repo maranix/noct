@@ -4,7 +4,6 @@ import 'package:noct/core/layout/tile_registry.dart';
 
 final class const LayoutNodeRenderer({
   super.key,
-  required final LayoutNode node,
   required final Map<Tile, LayoutBounds> tileBoundsMap,
   required final Map<Tile, Widget> tileChildrenMap,
 }) extends StatelessWidget {
@@ -22,6 +21,7 @@ final class const LayoutNodeRenderer({
             );
 
         return Stack(
+          fit: .expand,
           children: [
             for (final (tile, child, bounds) in filtered)
               AnimatedPositioned(
