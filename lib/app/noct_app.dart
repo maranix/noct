@@ -2,7 +2,7 @@ import 'package:circuitry_flutter/circuitry_flutter.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:noct/app/routes.dart';
 import 'package:noct/core/di/di.dart';
-import 'package:noct/core/layout/layout.dart';
+import 'package:noct/core/layout/tile_controller.dart';
 import 'package:noct/core/layout/tile_registry.dart';
 import 'package:noct/features/clock/clock.dart';
 import 'package:noct/features/home/home.dart';
@@ -38,8 +38,11 @@ final class const NoctApp({super.key, required final List<CircuitWire> wires})
     );
   }
 
-  Widget _tileBuilder(BuildContext context, Tile tile, LayoutBounds bounds) =>
-      switch (tile) {
-        .clock => const ClockTile(),
-      };
+  Widget _tileBuilder(
+    BuildContext context,
+    Tile tile,
+    TileController controller,
+  ) => switch (tile) {
+    .clock => ClockTile(controller: controller),
+  };
 }

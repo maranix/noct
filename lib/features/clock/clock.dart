@@ -2,9 +2,13 @@ import 'package:circuitry_flutter/circuitry_flutter.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:noct/core/clock/clock_service.dart';
+import 'package:noct/core/layout/tile_controller.dart';
 import 'package:noct/features/clock/bloc/clock_cubit.dart';
 
-final class const ClockTile({super.key}) extends StatelessWidget {
+final class const ClockTile({
+  super.key,
+  required final TileController controller,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return CircuitBuilder<ClockService>(

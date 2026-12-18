@@ -2,16 +2,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:noct/core/layout/layout.dart';
 import 'package:noct/core/layout/tile_registry.dart';
 
-typedef TileBuilder = Widget Function(
-  BuildContext context,
-  Tile tile,
-  LayoutBounds bounds,
-);
-
 final class const LayoutNodeRenderer({
   super.key,
   required final LayoutNode node,
-  required final TileBuilder builder,
+  required final Map<Tile, LayoutBounds> tileBoundsMap,
+  required final Map<Tile, Widget> tileChildrenMap,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
@@ -20,19 +15,23 @@ final class const LayoutNodeRenderer({
         final maxWidth = constraints.maxWidth;
         final maxHeight = constraints.maxHeight;
 
-        final node = LayoutBounds.resolve(this.node, .full);
+        final filtered = tileChildrenMap.entries
+            .where((child) => tileBoundsMap.containsKey(child.key))
+            .map(
+              (entry) => (entry.key, entry.value, tileBoundsMap[entry.key]!),
+            );
 
         return Stack(
           children: [
-            for (final entry in node.entries)
+            for (final (tile, child, bounds) in filtered)
               AnimatedPositioned(
-                key: ValueKey(entry.key),
+                key: ValueKey(tile),
                 duration: Durations.medium2,
-                top: entry.value.y * maxHeight,
-                left: entry.value.x * maxWidth,
-                height: entry.value.height * maxHeight,
-                width: entry.value.width * maxWidth,
-                child: builder(context, entry.key, entry.value),
+                top: bounds.y * maxHeight,
+                left: bounds.x * maxWidth,
+                height: bounds.height * maxHeight,
+                width: bounds.width * maxWidth,
+                child: child,
               ),
           ],
         );

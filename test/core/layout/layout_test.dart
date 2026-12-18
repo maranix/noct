@@ -104,6 +104,7 @@ void main() {
       tester,
     ) async {
       const root = LayoutNode.leaf(Tile.clock);
+      final resolved = LayoutBounds.resolve(root, .full);
 
       await tester.pumpWidget(
         MaterialApp(
@@ -114,9 +115,12 @@ void main() {
               height: 400,
               child: LayoutNodeRenderer(
                 node: root,
-                builder: (_, tile, _) => SizedBox.expand(
-                  child: Text(tile.name),
-                ),
+                tileBoundsMap: resolved,
+                tileChildrenMap: {
+                  Tile.clock: SizedBox.expand(
+                    child: Text(Tile.clock.name),
+                  ),
+                },
               ),
             ),
           ),
