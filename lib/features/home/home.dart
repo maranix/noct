@@ -67,6 +67,8 @@ final class const _TileSlot({
 }
 
 class _TileSlotState extends State<_TileSlot> {
+  static const double _splitBarSize = 40;
+
   late final TileController _controller;
 
   @override
@@ -80,6 +82,20 @@ class _TileSlotState extends State<_TileSlot> {
   void dispose() {
     _controller.dispose();
     super.dispose();
+  }
+
+  Future<void> _openSplitSheet(SplitDirection dir) async {
+    final splitTile = context.read<HomeCubit>().splitTile;
+
+    final selectedTile = await showModalBottomSheet<Tile?>(
+      context: context,
+      builder: (context) => TileShowcase(
+        onTileTap: Navigator.of(context).pop,
+      ),
+    );
+
+    if (!mounted || selectedTile == null) return;
+    splitTile(widget.tile, selectedTile, dir);
   }
 
   @override
@@ -98,35 +114,41 @@ class _TileSlotState extends State<_TileSlot> {
         children: [
           Expanded(
             child: Row(
+              spacing: 4,
               crossAxisAlignment: .stretch,
               children: [
                 Expanded(
-                  child: GestureDetector(
-                    onTap: isEditing
-                        ? context.read<HomeCubit>().resetEditTile
-                        : null,
-                    onLongPress: () => widget.onEdit?.call(widget.tile),
-                    child: widget.builder(context, widget.tile, _controller),
+                  child: Stack(
+                    fit: .expand,
+                    children: [
+                      GestureDetector(
+                        onTap: isEditing
+                            ? context.read<HomeCubit>().resetEditTile
+                            : null,
+                        onLongPress: () => widget.onEdit?.call(widget.tile),
+                        child: widget.builder(context, widget.tile, _controller),
+                      ),
+                      if (isEditing)
+                        Positioned(
+                          top: 8,
+                          right: 8,
+                          child: IconButton.filledTonal(
+                            tooltip: 'Tile settings',
+                            onPressed: () =>
+                                _controller.invokeAction('settings'),
+                            icon: const Icon(Icons.settings_rounded),
+                          ),
+                        ),
+                    ],
                   ),
                 ),
                 if (isEditing)
                   SizedBox(
-                    width: 40,
+                    width: _splitBarSize,
                     child: ElevatedButton(
-                      onPressed: () async {
-                        final splitTile = context.read<HomeCubit>().splitTile;
-
-                        final selectedTile = await showModalBottomSheet<Tile?>(
-                          context: context,
-                          builder: (context) => TileShowcase(
-                            onTileTap: Navigator.of(context).pop,
-                          ),
-                        );
-
-                        if (!mounted || selectedTile == null) return;
-                        splitTile(widget.tile, selectedTile, .vertical);
-                      },
-                      child: Icon(Icons.vertical_split_rounded),
+                      style: ElevatedButton.styleFrom(padding: .zero),
+                      onPressed: () => _openSplitSheet(.vertical),
+                      child: const Icon(Icons.vertical_split_rounded),
                     ),
                   ),
               ],
@@ -134,24 +156,16 @@ class _TileSlotState extends State<_TileSlot> {
           ),
 
           if (isEditing)
-            SizedBox(
-              width: .infinity,
-              height: 40,
-              child: ElevatedButton(
-                onPressed: () async {
-                  final splitTile = context.read<HomeCubit>().splitTile;
-
-                  final selectedTile = await showModalBottomSheet<Tile?>(
-                    context: context,
-                    builder: (context) => TileShowcase(
-                      onTileTap: Navigator.of(context).pop,
-                    ),
-                  );
-
-                  if (!mounted || selectedTile == null) return;
-                  splitTile(widget.tile, selectedTile, .horizontal);
-                },
-                child: Icon(Icons.horizontal_split_rounded),
+            Padding(
+              padding: const EdgeInsets.only(right: _splitBarSize + 4),
+              child: SizedBox(
+                width: .infinity,
+                height: _splitBarSize,
+                child: ElevatedButton(
+                  style: ElevatedButton.styleFrom(padding: .zero),
+                  onPressed: () => _openSplitSheet(.horizontal),
+                  child: const Icon(Icons.horizontal_split_rounded),
+                ),
               ),
             ),
         ],
