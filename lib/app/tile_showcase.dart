@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:noct/core/layout/tile_registry.dart';
 
-/// Sheet content showcasing available tile variants to split into the layout.
+/// Sheet content listing available [Tile]s to split into the layout.
 final class const TileShowcase({
   super.key,
   required final void Function(Tile) onTileTap,
@@ -24,24 +24,18 @@ final class const TileShowcase({
             Flexible(
               child: ListView.separated(
                 shrinkWrap: true,
-                itemCount: ClockTileVariant.all.length,
+                itemCount: Tile.all.length,
                 separatorBuilder: (context, index) => _itemGap,
                 itemBuilder: (context, index) {
-                  final variant = ClockTileVariant.all[index];
+                  final tile = Tile.all[index];
 
                   return ListTile(
-                    leading: Icon(_iconForVariant(variant)),
-                    title: Text('Clock · ${variant.title}'),
-                    subtitle: Text(variant.description),
+                    leading: Icon(_iconForTile(tile)),
+                    title: Text(tile.title),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    onTap: () => onTileTap(
-                      ClockTileSpec(
-                        id: TileRegistry.nextId(.clock),
-                        initialVariant: variant,
-                      ),
-                    ),
+                    onTap: () => onTileTap(tile),
                   );
                 },
               ),
@@ -52,11 +46,13 @@ final class const TileShowcase({
     );
   }
 
-  IconData _iconForVariant(ClockTileVariant variant) => switch (variant) {
-    .digital => Icons.schedule_rounded,
-    .editorial => Icons.menu_book_rounded,
-    .analog => Icons.access_time_rounded,
-    .stacked => Icons.view_agenda_rounded,
-    .word => Icons.text_fields_rounded,
+  IconData _iconForTile(Tile tile) => switch (tile) {
+    .digitalClock => Icons.schedule_rounded,
+    .editorialClock => Icons.menu_book_rounded,
+    .analogClock => Icons.access_time_rounded,
+    .stackedClock => Icons.view_agenda_rounded,
+    .wordClock => Icons.text_fields_rounded,
+    .day => Icons.today_rounded,
+    .date => Icons.calendar_month_rounded,
   };
 }

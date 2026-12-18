@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:noct/features/clock/bloc/clock_cubit.dart';
 import 'package:noct/features/clock/clock_settings.dart';
 
-/// Clean digital clock face using tabular figures and optional date/AM-PM.
+/// Clean digital clock face using tabular figures and optional AM/PM.
 final class const DigitalClockFace({
   super.key,
   required final ClockSettings settings,
@@ -21,34 +21,23 @@ final class const DigitalClockFace({
     return BlocBuilder<ClockCubit, DateTime>(
       builder: (context, time) {
         final amPm = settings.formatAmPm(time);
-        final date = settings.formatDate(time);
 
         return Padding(
           padding: const EdgeInsets.all(16),
           child: Center(
             child: FittedBox(
               fit: .contain,
-              child: Column(
+              child: Row(
                 mainAxisSize: .min,
+                crossAxisAlignment: .baseline,
+                textBaseline: .alphabetic,
+                spacing: 8,
                 children: [
-                  Row(
-                    mainAxisSize: .min,
-                    crossAxisAlignment: .baseline,
-                    textBaseline: .alphabetic,
-                    spacing: 8,
-                    children: [
-                      Text(
-                        settings.formatTime(time),
-                        style: displayStyle.apply(fontSizeFactor: 2),
-                      ),
-                      if (amPm != null)
-                        Text(amPm, style: textTheme.titleLarge),
-                    ],
+                  Text(
+                    settings.formatTime(time),
+                    style: displayStyle.apply(fontSizeFactor: 2),
                   ),
-                  if (date != null) ...[
-                    const SizedBox(height: 8),
-                    Text(date, style: textTheme.titleMedium),
-                  ],
+                  if (amPm != null) Text(amPm, style: textTheme.titleLarge),
                 ],
               ),
             ),
@@ -72,7 +61,6 @@ final class const EditorialClockFace({
     return BlocBuilder<ClockCubit, DateTime>(
       builder: (context, time) {
         final amPm = settings.formatAmPm(time);
-        final date = settings.formatDate(time);
 
         return Padding(
           padding: const EdgeInsets.all(20),
@@ -81,12 +69,7 @@ final class const EditorialClockFace({
               fit: .contain,
               child: Column(
                 mainAxisSize: .min,
-                crossAxisAlignment: .center,
                 children: [
-                  if (date != null) ...[
-                    Text(date.toUpperCase(), style: textTheme.labelLarge),
-                    const SizedBox(height: 6),
-                  ],
                   Text(
                     settings.formatTime(time),
                     style: editorialStyle.apply(fontSizeFactor: 2),
@@ -113,40 +96,25 @@ final class const AnalogClockFace({
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
 
     return BlocBuilder<ClockCubit, DateTime>(
-      builder: (context, time) {
-        final date = settings.formatDate(time);
-
-        return Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            children: [
-              Expanded(
-                child: Center(
-                  child: AspectRatio(
-                    aspectRatio: 1,
-                    child: CustomPaint(
-                      painter: _AnalogClockPainter(
-                        time: time,
-                        showSeconds: settings.showSeconds,
-                        handColor: colorScheme.onSurface,
-                        accentColor: colorScheme.primary,
-                        tickColor: colorScheme.outlineVariant,
-                      ),
-                    ),
-                  ),
-                ),
+      builder: (context, time) => Padding(
+        padding: const EdgeInsets.all(16),
+        child: Center(
+          child: AspectRatio(
+            aspectRatio: 1,
+            child: CustomPaint(
+              painter: _AnalogClockPainter(
+                time: time,
+                showSeconds: settings.showSeconds,
+                handColor: colorScheme.onSurface,
+                accentColor: colorScheme.primary,
+                tickColor: colorScheme.outlineVariant,
               ),
-              if (date != null) ...[
-                const SizedBox(height: 8),
-                Text(date, style: textTheme.titleMedium),
-              ],
-            ],
+            ),
           ),
-        );
-      },
+        ),
+      ),
     );
   }
 }
@@ -272,7 +240,6 @@ final class const StackedClockFace({
         };
         final minutes = _minute.format(time);
         final amPm = settings.formatAmPm(time);
-        final date = settings.formatDate(time);
 
         return Padding(
           padding: const EdgeInsets.all(16),
@@ -300,10 +267,6 @@ final class const StackedClockFace({
                       ],
                     ),
                   ],
-                  if (date != null) ...[
-                    const SizedBox(height: 6),
-                    Text(date, style: textTheme.titleMedium),
-                  ],
                 ],
               ),
             ),
@@ -330,7 +293,6 @@ final class const WordClockFace({
           time,
           use24Hour: settings.timeFormat == .military,
         );
-        final date = settings.formatDate(time);
 
         return Padding(
           padding: const EdgeInsets.all(20),
@@ -351,10 +313,6 @@ final class const WordClockFace({
                       '${time.second.toString().padLeft(2, '0')}s',
                       style: textTheme.titleMedium,
                     ),
-                  ],
-                  if (date != null) ...[
-                    const SizedBox(height: 6),
-                    Text(date, style: textTheme.titleMedium),
                   ],
                 ],
               ),

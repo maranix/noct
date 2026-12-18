@@ -60,14 +60,6 @@ class _ClockSettingsSheetState extends State<ClockSettingsSheet> {
             ),
             SwitchListTile(
               contentPadding: .zero,
-              title: const Text('Show date'),
-              value: _settings.showDate,
-              onChanged: (value) => _update(
-                _settings.copyWith(showDate: value),
-              ),
-            ),
-            SwitchListTile(
-              contentPadding: .zero,
               title: const Text('Show AM / PM'),
               value: _settings.showAmPm,
               onChanged: _settings.timeFormat == .standard

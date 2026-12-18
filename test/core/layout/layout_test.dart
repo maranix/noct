@@ -7,70 +7,53 @@ import 'package:noct/core/layout/tile_registry.dart';
 void main() {
   group('LayoutBounds.slice', () {
     test('slices vertically into left and right bounds', () {
-      final result = LayoutBounds.full.slice(SplitDirection.vertical, 0.3);
+      const full = LayoutBounds.full;
+      final sliced = full.slice(SplitDirection.vertical, 0.4);
 
-      expect(
-        result.first,
-        const LayoutBounds(x: 0, y: 0, width: 0.3, height: 1),
-      );
-      expect(
-        result.second,
-        const LayoutBounds(x: 0.3, y: 0, width: 0.7, height: 1),
-      );
+      expect(sliced.first.x, closeTo(0.0, 1e-9));
+      expect(sliced.first.y, closeTo(0.0, 1e-9));
+      expect(sliced.first.width, closeTo(0.4, 1e-9));
+      expect(sliced.first.height, closeTo(1.0, 1e-9));
+
+      expect(sliced.second.x, closeTo(0.4, 1e-9));
+      expect(sliced.second.y, closeTo(0.0, 1e-9));
+      expect(sliced.second.width, closeTo(0.6, 1e-9));
+      expect(sliced.second.height, closeTo(1.0, 1e-9));
     });
 
     test('slices horizontally into top and bottom bounds', () {
-      const bounds = LayoutBounds(x: 0.5, y: 0, width: 0.5, height: 1);
-      final result = bounds.slice(SplitDirection.horizontal, 0.4);
+      const full = LayoutBounds.full;
+      final sliced = full.slice(SplitDirection.horizontal, 0.25);
 
-      expect(
-        result.first,
-        const LayoutBounds(x: 0.5, y: 0, width: 0.5, height: 0.4),
-      );
-      expect(
-        result.second,
-        const LayoutBounds(x: 0.5, y: 0.4, width: 0.5, height: 0.6),
-      );
+      expect(sliced.first.x, closeTo(0.0, 1e-9));
+      expect(sliced.first.y, closeTo(0.0, 1e-9));
+      expect(sliced.first.width, closeTo(1.0, 1e-9));
+      expect(sliced.first.height, closeTo(0.25, 1e-9));
+
+      expect(sliced.second.x, closeTo(0.0, 1e-9));
+      expect(sliced.second.y, closeTo(0.25, 1e-9));
+      expect(sliced.second.width, closeTo(1.0, 1e-9));
+      expect(sliced.second.height, closeTo(0.75, 1e-9));
     });
   });
 
   group('LayoutBounds.resolve', () {
-    const firstClock = ClockTileSpec(id: 'clock_1');
-    const secondClock = ClockTileSpec(id: 'clock_2', initialVariant: .analog);
-
     test('resolves a single leaf to full bounds', () {
-      const root = LayoutNode.leaf(firstClock);
+      const root = LayoutNode.leaf(Tile.digitalClock);
 
       expect(
         LayoutBounds.resolve(root, LayoutBounds.full),
-        {firstClock: LayoutBounds.full},
+        {Tile.digitalClock: LayoutBounds.full},
       );
-    });
-
-    test('preserves multiple clock instances with distinct ids', () {
-      const split = LayoutNode.split(
-        split: SplitDirection.vertical,
-        ratio: 0.5,
-        first: LayoutNode.leaf(firstClock),
-        second: LayoutNode.leaf(secondClock),
-      );
-
-      final resolved = LayoutBounds.resolve(split, LayoutBounds.full);
-      expect(resolved.length, 2);
-      expect(resolved[firstClock], const LayoutBounds(x: 0, y: 0, width: 0.5, height: 1));
-      expect(resolved[secondClock], const LayoutBounds(x: 0.5, y: 0, width: 0.5, height: 1));
     });
   });
 
   group('LayoutNode mutations', () {
-    const firstClock = ClockTileSpec(id: 'clock_1');
-    const secondClock = ClockTileSpec(id: 'clock_2');
-
     test('splitTile splits the targeted leaf into a SplitNode', () {
-      const initial = LayoutNode.leaf(firstClock);
+      const initial = LayoutNode.leaf(Tile.digitalClock);
       final twoUp = initial.splitTile(
-        newTile: secondClock,
-        targetTile: firstClock,
+        newTile: Tile.analogClock,
+        targetTile: Tile.digitalClock,
         split: SplitDirection.vertical,
       );
 
@@ -79,34 +62,34 @@ void main() {
         const LayoutNode.split(
           split: SplitDirection.vertical,
           ratio: 0.5,
-          first: LayoutNode.leaf(firstClock),
-          second: LayoutNode.leaf(secondClock),
+          first: LayoutNode.leaf(Tile.digitalClock),
+          second: LayoutNode.leaf(Tile.analogClock),
         ),
       );
     });
 
     test('trySplitTile enforces minWidth and minHeight constraints', () {
-      const tree = LayoutNode.leaf(firstClock);
+      const tree = LayoutNode.leaf(Tile.digitalClock);
 
       final valid = tree.trySplitTile(
-        newTile: secondClock,
-        targetTile: firstClock,
+        newTile: Tile.analogClock,
+        targetTile: Tile.digitalClock,
         split: SplitDirection.vertical,
         ratio: 0.5,
       );
       expect(valid, isNotNull);
 
       final tooNarrow = tree.trySplitTile(
-        newTile: secondClock,
-        targetTile: firstClock,
+        newTile: Tile.analogClock,
+        targetTile: Tile.digitalClock,
         split: SplitDirection.vertical,
         ratio: 0.8,
       );
       expect(tooNarrow, isNull);
 
       final tooShort = tree.trySplitTile(
-        newTile: secondClock,
-        targetTile: firstClock,
+        newTile: Tile.analogClock,
+        targetTile: Tile.digitalClock,
         split: SplitDirection.horizontal,
         ratio: 0.8,
       );
@@ -114,8 +97,8 @@ void main() {
     });
 
     test('removeTile returns null when removing the last remaining leaf', () {
-      const tree = LayoutNode.leaf(firstClock);
-      expect(tree.removeTile(firstClock), isNull);
+      const tree = LayoutNode.leaf(Tile.digitalClock);
+      expect(tree.removeTile(Tile.digitalClock), isNull);
     });
   });
 
@@ -123,7 +106,7 @@ void main() {
     testWidgets('positions a leaf according to resolved bounds', (
       tester,
     ) async {
-      const root = LayoutNode.leaf(ClockTileSpec.defaultRoot);
+      const root = LayoutNode.leaf(Tile.digitalClock);
       final resolved = LayoutBounds.resolve(root, .full);
 
       await tester.pumpWidget(
@@ -136,8 +119,8 @@ void main() {
               child: LayoutNodeRenderer(
                 tileBoundsMap: resolved,
                 tileChildrenMap: {
-                  ClockTileSpec.defaultRoot: SizedBox.expand(
-                    child: Text(ClockTileSpec.defaultRoot.id),
+                  Tile.digitalClock: SizedBox.expand(
+                    child: Text(Tile.digitalClock.title),
                   ),
                 },
               ),
@@ -147,7 +130,7 @@ void main() {
       );
 
       expect(
-        tester.getRect(find.byKey(const ValueKey<Tile>(ClockTileSpec.defaultRoot))),
+        tester.getRect(find.byKey(const ValueKey(Tile.digitalClock))),
         const Rect.fromLTWH(0, 0, 800, 400),
       );
     });

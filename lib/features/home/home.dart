@@ -44,7 +44,7 @@ final class const _HomeBody(final TileBuilder builder) extends StatelessWidget {
       tileChildrenMap: {
         for (final entry in resolved.entries)
           entry.key: _TileSlot(
-            key: ValueKey(entry.key.id),
+            key: ValueKey(entry.key),
             tile: entry.key,
             onEdit: context.read<HomeCubit>().editTile,
             onSplit: context.read<HomeCubit>().splitTile,

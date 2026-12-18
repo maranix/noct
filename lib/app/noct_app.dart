@@ -5,6 +5,8 @@ import 'package:noct/core/di/di.dart';
 import 'package:noct/core/layout/tile_controller.dart';
 import 'package:noct/core/layout/tile_registry.dart';
 import 'package:noct/features/clock/clock.dart';
+import 'package:noct/features/clock/clock_faces.dart';
+import 'package:noct/features/date/date_tiles.dart';
 import 'package:noct/features/home/home.dart';
 import 'package:noct/features/settings/settings_screen.dart';
 
@@ -58,9 +60,27 @@ final class const NoctApp({super.key, required final List<CircuitWire> wires})
     Tile tile,
     TileController controller,
   ) => switch (tile) {
-    ClockTileSpec(:final initialVariant) => ClockTile(
+    .digitalClock => ClockTile(
       controller: controller,
-      initialVariant: initialVariant,
+      faceBuilder: (settings) => DigitalClockFace(settings: settings),
     ),
+    .editorialClock => ClockTile(
+      controller: controller,
+      faceBuilder: (settings) => EditorialClockFace(settings: settings),
+    ),
+    .analogClock => ClockTile(
+      controller: controller,
+      faceBuilder: (settings) => AnalogClockFace(settings: settings),
+    ),
+    .stackedClock => ClockTile(
+      controller: controller,
+      faceBuilder: (settings) => StackedClockFace(settings: settings),
+    ),
+    .wordClock => ClockTile(
+      controller: controller,
+      faceBuilder: (settings) => WordClockFace(settings: settings),
+    ),
+    .day => const DayTile(),
+    .date => const DateTile(),
   };
 }

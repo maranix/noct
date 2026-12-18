@@ -32,14 +32,6 @@ void main() {
       const military = ClockSettings(timeFormat: .military, showAmPm: true);
       expect(military.formatAmPm(sample), isNull);
     });
-
-    test('formats date when enabled', () {
-      const on = ClockSettings(showDate: true);
-      expect(on.formatDate(sample), 'Fri, Dec 18');
-
-      const off = ClockSettings(showDate: false);
-      expect(off.formatDate(sample), isNull);
-    });
   });
 
   group('formatTimeInWords', () {
