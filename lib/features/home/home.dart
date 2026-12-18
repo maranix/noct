@@ -139,7 +139,7 @@ class _TileSlotState extends State<_TileSlot> {
                           top: 8,
                           right: 8,
                           child: IconButton.filledTonal(
-                            tooltip: '${widget.tile.name} settings',
+                            tooltip: 'Tile settings',
                             onPressed: () =>
                                 _controller.invokeAction('settings'),
                             icon: const Icon(Icons.settings_rounded),
