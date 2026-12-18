@@ -20,6 +20,7 @@ final class const NoctApp({super.key, required final List<CircuitWire> wires})
         CircuitReady() => MaterialApp(
           title: 'Noct',
           debugShowCheckedModeBanner: false,
+          theme: _buildTheme(),
           initialRoute: AppRoutes.home,
           routes: {
             AppRoutes.home: (_) => HomeScreen(tileBuilder: _tileBuilder),
@@ -35,6 +36,20 @@ final class const NoctApp({super.key, required final List<CircuitWire> wires})
           ),
         ),
       },
+    );
+  }
+
+  ThemeData _buildTheme() {
+    const baseTextTheme = TextTheme(
+      displayLarge: TextStyle(fontFamily: 'Roboto Flex'),
+      displayMedium: TextStyle(fontFamily: 'Playfair Display'),
+      displaySmall: TextStyle(fontFamily: 'Playfair Display'),
+      headlineLarge: TextStyle(fontFamily: 'Playfair Display'),
+    );
+
+    return ThemeData(
+      fontFamily: 'Roboto Flex',
+      textTheme: baseTextTheme,
     );
   }
 

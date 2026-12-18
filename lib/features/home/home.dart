@@ -28,7 +28,7 @@ final class const HomeScreen({
   @override
   Widget build(BuildContext context) => BlocProvider(
     create: (_) => HomeCubit(),
-    child: _HomeBody(tileBuilder),
+    child: Scaffold(body: _HomeBody(tileBuilder)),
   );
 }
 
