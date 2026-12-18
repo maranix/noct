@@ -7,6 +7,8 @@ final class TileController() {
 
   bool _disposed = false;
 
+  bool get isDisposed => _disposed;
+
   /// Executes [action] if a [TileActionCallback] was previously registered
   /// otherwise it is a no-op.
   ///
