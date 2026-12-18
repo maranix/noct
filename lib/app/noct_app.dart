@@ -58,6 +58,9 @@ final class const NoctApp({super.key, required final List<CircuitWire> wires})
     Tile tile,
     TileController controller,
   ) => switch (tile) {
-    .clock => ClockTile(controller: controller),
+    ClockTileSpec(:final initialVariant) => ClockTile(
+      controller: controller,
+      initialVariant: initialVariant,
+    ),
   };
 }

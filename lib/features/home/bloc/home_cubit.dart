@@ -8,7 +8,7 @@ import 'package:noct/core/ui_state.dart';
 @CopyWith(nullable: true)
 final class const HomeState({
   final UiState uiState = const .init(),
-  final LayoutNode rootNode = const .leaf(.clock),
+  final LayoutNode rootNode = const .leaf(ClockTileSpec.defaultRoot),
   final Tile? editTile,
 }) {
   HomeState copyWith({

@@ -4,7 +4,7 @@ import 'package:noct/app/tile_showcase.dart';
 import 'package:noct/core/layout/tile_registry.dart';
 
 void main() {
-  testWidgets('TileShowcase renders tiles and invokes onTileTap', (
+  testWidgets('TileShowcase renders all clock variants and returns selected spec', (
     tester,
   ) async {
     Tile? tapped;
@@ -20,11 +20,16 @@ void main() {
     );
 
     expect(find.text('Add Tile'), findsOneWidget);
-    expect(find.text('Clock'), findsOneWidget);
+    for (final variant in ClockTileVariant.all) {
+      expect(find.text('Clock · ${variant.title}'), findsOneWidget);
+    }
 
-    await tester.tap(find.text('Clock'));
+    await tester.tap(find.text('Clock · Editorial'));
     await tester.pump();
 
-    expect(tapped, Tile.clock);
+    expect(tapped, isA<ClockTileSpec>());
+    final spec = tapped! as ClockTileSpec;
+    expect(spec.type, TileType.clock);
+    expect(spec.initialVariant, ClockTileVariant.editorial);
   });
 }

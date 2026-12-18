@@ -5,21 +5,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:noct/core/clock/clock_service.dart';
 import 'package:noct/core/layout/tile_controller.dart';
+import 'package:noct/core/layout/tile_registry.dart';
 import 'package:noct/features/clock/bloc/clock_cubit.dart';
 import 'package:noct/features/clock/clock_faces.dart';
 import 'package:noct/features/clock/clock_settings.dart';
 import 'package:noct/features/clock/clock_settings_sheet.dart';
 
-/// Available visual faces for [ClockTile].
-enum ClockTileVariant {
-  digital,
-  editorial,
-  analog,
-  stacked,
-  word;
-
-  static const all = values;
-}
+export 'package:noct/core/layout/tile_registry.dart' show ClockTileVariant;
 
 const _clockDragBehavior = MaterialScrollBehavior();
 
@@ -28,35 +20,41 @@ const _clockDragBehavior = MaterialScrollBehavior();
 final class const ClockTile({
   super.key,
   required final TileController controller,
+  final ClockTileVariant initialVariant = .digital,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return CircuitBuilder<ClockService>(
       builder: (context, clock) => BlocProvider(
         create: (_) => ClockCubit(clock)..startTicker(),
-        child: _ClockTileRenderer(controller),
+        child: _ClockTileRenderer(controller, initialVariant),
       ),
     );
   }
 }
 
-final class const _ClockTileRenderer(final TileController controller)
-    extends StatefulWidget {
+final class const _ClockTileRenderer(
+  final TileController controller,
+  final ClockTileVariant initialVariant,
+) extends StatefulWidget {
   @override
   State<_ClockTileRenderer> createState() => _ClockTileRendererState();
 }
 
 class _ClockTileRendererState extends State<_ClockTileRenderer> {
   ClockSettings _settings = const ClockSettings();
+  late final PageController _pageController;
 
   @override
   void initState() {
     super.initState();
+    _pageController = PageController(initialPage: widget.initialVariant.index);
     widget.controller.registerActionCallback('settings', _openSettings);
   }
 
   @override
   void dispose() {
+    _pageController.dispose();
     if (!widget.controller.isDisposed) {
       widget.controller.deregisterActionCallback('settings');
     }
@@ -89,6 +87,7 @@ class _ClockTileRendererState extends State<_ClockTileRenderer> {
       },
     ),
     child: PageView.builder(
+      controller: _pageController,
       scrollDirection: .vertical,
       itemCount: ClockTileVariant.all.length,
       itemBuilder: (context, index) => switch (ClockTileVariant.all[index]) {

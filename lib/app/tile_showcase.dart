@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:noct/core/layout/tile_registry.dart';
 
-/// Sheet content listing available [Tile]s to split into the layout.
+/// Sheet content showcasing available tile variants to split into the layout.
 final class const TileShowcase({
   super.key,
   required final void Function(Tile) onTileTap,
@@ -24,18 +24,24 @@ final class const TileShowcase({
             Flexible(
               child: ListView.separated(
                 shrinkWrap: true,
-                itemCount: Tile.all.length,
+                itemCount: ClockTileVariant.all.length,
                 separatorBuilder: (context, index) => _itemGap,
                 itemBuilder: (context, index) {
-                  final tile = Tile.all[index];
+                  final variant = ClockTileVariant.all[index];
 
                   return ListTile(
-                    leading: Icon(_iconForTile(tile)),
-                    title: Text(tile.title),
+                    leading: Icon(_iconForVariant(variant)),
+                    title: Text('Clock · ${variant.title}'),
+                    subtitle: Text(variant.description),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    onTap: () => onTileTap(tile),
+                    onTap: () => onTileTap(
+                      ClockTileSpec(
+                        id: TileRegistry.nextId(.clock),
+                        initialVariant: variant,
+                      ),
+                    ),
                   );
                 },
               ),
@@ -46,7 +52,11 @@ final class const TileShowcase({
     );
   }
 
-  IconData _iconForTile(Tile tile) => switch (tile) {
-    .clock => Icons.schedule_rounded,
+  IconData _iconForVariant(ClockTileVariant variant) => switch (variant) {
+    .digital => Icons.schedule_rounded,
+    .editorial => Icons.menu_book_rounded,
+    .analog => Icons.access_time_rounded,
+    .stacked => Icons.view_agenda_rounded,
+    .word => Icons.text_fields_rounded,
   };
 }
