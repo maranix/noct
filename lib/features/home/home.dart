@@ -89,6 +89,8 @@ class _TileSlotState extends State<_TileSlot> {
 
     final selectedTile = await showModalBottomSheet<Tile?>(
       context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
       builder: (context) => TileShowcase(
         onTileTap: Navigator.of(context).pop,
       ),
@@ -126,14 +128,18 @@ class _TileSlotState extends State<_TileSlot> {
                             ? context.read<HomeCubit>().resetEditTile
                             : null,
                         onLongPress: () => widget.onEdit?.call(widget.tile),
-                        child: widget.builder(context, widget.tile, _controller),
+                        child: widget.builder(
+                          context,
+                          widget.tile,
+                          _controller,
+                        ),
                       ),
                       if (isEditing)
                         Positioned(
                           top: 8,
                           right: 8,
                           child: IconButton.filledTonal(
-                            tooltip: 'Tile settings',
+                            tooltip: '${widget.tile.name} settings',
                             onPressed: () =>
                                 _controller.invokeAction('settings'),
                             icon: const Icon(Icons.settings_rounded),
@@ -143,12 +149,18 @@ class _TileSlotState extends State<_TileSlot> {
                   ),
                 ),
                 if (isEditing)
-                  SizedBox(
-                    width: _splitBarSize,
-                    child: ElevatedButton(
-                      style: ElevatedButton.styleFrom(padding: .zero),
-                      onPressed: () => _openSplitSheet(.vertical),
-                      child: const Icon(Icons.vertical_split_rounded),
+                  Padding(
+                    padding: const .symmetric(
+                      vertical: _splitBarSize + 4,
+                      horizontal: 4,
+                    ),
+                    child: SizedBox(
+                      width: _splitBarSize,
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(padding: .zero),
+                        onPressed: () => _openSplitSheet(.vertical),
+                        child: const Icon(Icons.vertical_split_rounded),
+                      ),
                     ),
                   ),
               ],
@@ -157,7 +169,10 @@ class _TileSlotState extends State<_TileSlot> {
 
           if (isEditing)
             Padding(
-              padding: const EdgeInsets.only(right: _splitBarSize + 4),
+              padding: const .symmetric(
+                horizontal: _splitBarSize + 4,
+                vertical: 4,
+              ),
               child: SizedBox(
                 width: .infinity,
                 height: _splitBarSize,
