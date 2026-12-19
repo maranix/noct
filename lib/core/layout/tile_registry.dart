@@ -1,7 +1,7 @@
-enum Tile { clock }
+/// All tiles available in Noct's layout.
+enum Tile(final String title) {
+  clock('Clock'),
+  date('Date');
 
-abstract final class const TileRegistry() {
-  static const all = Tile.values;
-
-  static const clocks = <Tile>[.clock];
+  static const all = values;
 }

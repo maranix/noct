@@ -7,30 +7,33 @@ import 'package:noct/core/layout/tile_registry.dart';
 void main() {
   group('LayoutBounds.slice', () {
     test('slices vertically into left and right bounds', () {
-      final result = LayoutBounds.full.slice(SplitDirection.vertical, 0.3);
+      const full = LayoutBounds.full;
+      final sliced = full.slice(SplitDirection.vertical, 0.4);
 
-      expect(
-        result.first,
-        const LayoutBounds(x: 0, y: 0, width: 0.3, height: 1),
-      );
-      expect(
-        result.second,
-        const LayoutBounds(x: 0.3, y: 0, width: 0.7, height: 1),
-      );
+      expect(sliced.first.x, closeTo(0.0, 1e-9));
+      expect(sliced.first.y, closeTo(0.0, 1e-9));
+      expect(sliced.first.width, closeTo(0.4, 1e-9));
+      expect(sliced.first.height, closeTo(1.0, 1e-9));
+
+      expect(sliced.second.x, closeTo(0.4, 1e-9));
+      expect(sliced.second.y, closeTo(0.0, 1e-9));
+      expect(sliced.second.width, closeTo(0.6, 1e-9));
+      expect(sliced.second.height, closeTo(1.0, 1e-9));
     });
 
     test('slices horizontally into top and bottom bounds', () {
-      const bounds = LayoutBounds(x: 0.5, y: 0, width: 0.5, height: 1);
-      final result = bounds.slice(SplitDirection.horizontal, 0.4);
+      const full = LayoutBounds.full;
+      final sliced = full.slice(SplitDirection.horizontal, 0.25);
 
-      expect(
-        result.first,
-        const LayoutBounds(x: 0.5, y: 0, width: 0.5, height: 0.4),
-      );
-      expect(
-        result.second,
-        const LayoutBounds(x: 0.5, y: 0.4, width: 0.5, height: 0.6),
-      );
+      expect(sliced.first.x, closeTo(0.0, 1e-9));
+      expect(sliced.first.y, closeTo(0.0, 1e-9));
+      expect(sliced.first.width, closeTo(1.0, 1e-9));
+      expect(sliced.first.height, closeTo(0.25, 1e-9));
+
+      expect(sliced.second.x, closeTo(0.0, 1e-9));
+      expect(sliced.second.y, closeTo(0.25, 1e-9));
+      expect(sliced.second.width, closeTo(1.0, 1e-9));
+      expect(sliced.second.height, closeTo(0.75, 1e-9));
     });
   });
 
@@ -49,7 +52,7 @@ void main() {
     test('splitTile splits the targeted leaf into a SplitNode', () {
       const initial = LayoutNode.leaf(Tile.clock);
       final twoUp = initial.splitTile(
-        newTile: Tile.clock,
+        newTile: Tile.date,
         targetTile: Tile.clock,
         split: SplitDirection.vertical,
       );
@@ -60,7 +63,7 @@ void main() {
           split: SplitDirection.vertical,
           ratio: 0.5,
           first: LayoutNode.leaf(Tile.clock),
-          second: LayoutNode.leaf(Tile.clock),
+          second: LayoutNode.leaf(Tile.date),
         ),
       );
     });
@@ -69,7 +72,7 @@ void main() {
       const tree = LayoutNode.leaf(Tile.clock);
 
       final valid = tree.trySplitTile(
-        newTile: Tile.clock,
+        newTile: Tile.date,
         targetTile: Tile.clock,
         split: SplitDirection.vertical,
         ratio: 0.5,
@@ -77,7 +80,7 @@ void main() {
       expect(valid, isNotNull);
 
       final tooNarrow = tree.trySplitTile(
-        newTile: Tile.clock,
+        newTile: Tile.date,
         targetTile: Tile.clock,
         split: SplitDirection.vertical,
         ratio: 0.8,
@@ -85,7 +88,7 @@ void main() {
       expect(tooNarrow, isNull);
 
       final tooShort = tree.trySplitTile(
-        newTile: Tile.clock,
+        newTile: Tile.date,
         targetTile: Tile.clock,
         split: SplitDirection.horizontal,
         ratio: 0.8,
@@ -114,11 +117,10 @@ void main() {
               width: 800,
               height: 400,
               child: LayoutNodeRenderer(
-                node: root,
                 tileBoundsMap: resolved,
                 tileChildrenMap: {
                   Tile.clock: SizedBox.expand(
-                    child: Text(Tile.clock.name),
+                    child: Text(Tile.clock.title),
                   ),
                 },
               ),

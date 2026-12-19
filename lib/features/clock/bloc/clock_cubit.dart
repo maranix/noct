@@ -28,10 +28,7 @@ final class ClockCubit(final ClockService _clock) extends Cubit<DateTime> {
 
   @override
   Future<void> close() async {
-    await Future.wait([
-      ?_clockTicker?.cancel(),
-      _clock.dispose(),
-    ]);
+    await _clockTicker?.cancel();
 
     return super.close();
   }

@@ -5,6 +5,7 @@ import 'package:noct/core/di/di.dart';
 import 'package:noct/core/layout/tile_controller.dart';
 import 'package:noct/core/layout/tile_registry.dart';
 import 'package:noct/features/clock/clock.dart';
+import 'package:noct/features/date/date_tiles.dart';
 import 'package:noct/features/home/home.dart';
 import 'package:noct/features/settings/settings_screen.dart';
 
@@ -20,6 +21,7 @@ final class const NoctApp({super.key, required final List<CircuitWire> wires})
         CircuitReady() => MaterialApp(
           title: 'Noct',
           debugShowCheckedModeBanner: false,
+          theme: _buildTheme(),
           initialRoute: AppRoutes.home,
           routes: {
             AppRoutes.home: (_) => HomeScreen(tileBuilder: _tileBuilder),
@@ -38,11 +40,26 @@ final class const NoctApp({super.key, required final List<CircuitWire> wires})
     );
   }
 
+  ThemeData _buildTheme() {
+    const baseTextTheme = TextTheme(
+      displayLarge: TextStyle(fontFamily: 'Roboto Flex'),
+      displayMedium: TextStyle(fontFamily: 'Playfair Display'),
+      displaySmall: TextStyle(fontFamily: 'Playfair Display'),
+      headlineLarge: TextStyle(fontFamily: 'Playfair Display'),
+    );
+
+    return ThemeData(
+      fontFamily: 'Roboto Flex',
+      textTheme: baseTextTheme,
+    );
+  }
+
   Widget _tileBuilder(
     BuildContext context,
     Tile tile,
     TileController controller,
   ) => switch (tile) {
     .clock => ClockTile(controller: controller),
+    .date => DateTile(controller: controller),
   };
 }

@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:noct/app/tile_showcase.dart';
 import 'package:noct/core/layout/layout.dart';
 import 'package:noct/core/layout/layout_renderer.dart';
 import 'package:noct/core/layout/tile_controller.dart';
@@ -27,7 +28,7 @@ final class const HomeScreen({
   @override
   Widget build(BuildContext context) => BlocProvider(
     create: (_) => HomeCubit(),
-    child: _HomeBody(tileBuilder),
+    child: Scaffold(body: _HomeBody(tileBuilder)),
   );
 }
 
@@ -39,12 +40,11 @@ final class const _HomeBody(final TileBuilder builder) extends StatelessWidget {
     final resolved = LayoutBounds.resolve(node, .full);
 
     return LayoutNodeRenderer(
-      node: node,
       tileBoundsMap: resolved,
       tileChildrenMap: {
         for (final entry in resolved.entries)
           entry.key: _TileSlot(
-            key: ValueKey(entry.key.name),
+            key: ValueKey(entry.key),
             tile: entry.key,
             onEdit: context.read<HomeCubit>().editTile,
             onSplit: context.read<HomeCubit>().splitTile,
@@ -67,6 +67,8 @@ final class const _TileSlot({
 }
 
 class _TileSlotState extends State<_TileSlot> {
+  static const double _splitBarSize = 40;
+
   late final TileController _controller;
 
   @override
@@ -82,6 +84,22 @@ class _TileSlotState extends State<_TileSlot> {
     super.dispose();
   }
 
+  Future<void> _openSplitSheet(SplitDirection dir) async {
+    final splitTile = context.read<HomeCubit>().splitTile;
+
+    final selectedTile = await showModalBottomSheet<Tile?>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (context) => TileShowcase(
+        onTileTap: Navigator.of(context).pop,
+      ),
+    );
+
+    if (!mounted || selectedTile == null) return;
+    splitTile(widget.tile, selectedTile, dir);
+  }
+
   @override
   Widget build(BuildContext context) {
     final isEditing = context.select(
@@ -89,13 +107,82 @@ class _TileSlotState extends State<_TileSlot> {
     );
 
     return TapRegion(
-      enabled: isEditing,
-      onTapOutside: (event) {
-        context.read<HomeCubit>().resetEditTile();
-      },
-      child: GestureDetector(
-        onLongPress: () => widget.onEdit?.call(widget.tile),
-        child: widget.builder(context, widget.tile, _controller),
+      onTapOutside: isEditing
+          ? (_) => context.read<HomeCubit>().resetEditTile()
+          : null,
+      child: Column(
+        spacing: 4,
+        children: [
+          Expanded(
+            child: Row(
+              spacing: 4,
+              crossAxisAlignment: .stretch,
+              children: [
+                Expanded(
+                  child: Stack(
+                    fit: .expand,
+                    children: [
+                      GestureDetector(
+                        onTap: isEditing
+                            ? context.read<HomeCubit>().resetEditTile
+                            : null,
+                        onLongPress: () => widget.onEdit?.call(widget.tile),
+                        child: widget.builder(
+                          context,
+                          widget.tile,
+                          _controller,
+                        ),
+                      ),
+                      if (isEditing)
+                        Positioned(
+                          top: 8,
+                          right: 8,
+                          child: IconButton.filledTonal(
+                            tooltip: 'Tile settings',
+                            onPressed: () =>
+                                _controller.invokeAction('settings'),
+                            icon: const Icon(Icons.settings_rounded),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                if (isEditing)
+                  Padding(
+                    padding: const .symmetric(
+                      vertical: _splitBarSize + 4,
+                      horizontal: 4,
+                    ),
+                    child: SizedBox(
+                      width: _splitBarSize,
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(padding: .zero),
+                        onPressed: () => _openSplitSheet(.vertical),
+                        child: const Icon(Icons.vertical_split_rounded),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+
+          if (isEditing)
+            Padding(
+              padding: const .symmetric(
+                horizontal: _splitBarSize + 4,
+                vertical: 4,
+              ),
+              child: SizedBox(
+                width: .infinity,
+                height: _splitBarSize,
+                child: ElevatedButton(
+                  style: ElevatedButton.styleFrom(padding: .zero),
+                  onPressed: () => _openSplitSheet(.horizontal),
+                  child: const Icon(Icons.horizontal_split_rounded),
+                ),
+              ),
+            ),
+        ],
       ),
     );
   }
