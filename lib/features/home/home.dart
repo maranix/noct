@@ -107,10 +107,9 @@ class _TileSlotState extends State<_TileSlot> {
     );
 
     return TapRegion(
-      enabled: isEditing,
-      onTapOutside: (event) {
-        context.read<HomeCubit>().resetEditTile();
-      },
+      onTapOutside: isEditing
+          ? (_) => context.read<HomeCubit>().resetEditTile()
+          : null,
       child: Column(
         spacing: 4,
         children: [
