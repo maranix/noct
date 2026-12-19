@@ -9,22 +9,19 @@ final class const DatePreset({
 
 /// Configuration options for [DateTile] supporting arbitrary `intl`
 /// [DateFormat] patterns with an optional secondary line.
-@equatable
-@CopyWith(nullable: true)
-@serialize
-@deserialize
+@nullableDataClass
 final class const DateSettings({
   final String primaryPattern = 'd',
   final String? secondaryPattern = 'MMMM',
   final bool uppercaseSecondary = true,
 }) {
-  /// Default preset for [Tile.day] (e.g. "FRI" / "Friday").
+  /// Default weekday preset (e.g. "FRI" / "Friday").
   static const dayDefault = DateSettings(
     primaryPattern: 'EEEE',
     secondaryPattern: 'EEE',
   );
 
-  /// Default preset for [Tile.date] (e.g. "DECEMBER" / "18").
+  /// Default date preset (e.g. "DECEMBER" / "18").
   static const dateDefault = DateSettings(
     primaryPattern: 'd',
     secondaryPattern: 'MMMM',

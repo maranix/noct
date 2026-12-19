@@ -2,6 +2,22 @@ import 'package:intl/intl.dart';
 import 'package:noct/core/annotations.dart';
 import 'package:noct/core/clock/clock_service.dart';
 
+/// All selectable clock face variants inside [ClockTile].
+enum ClockVariant(final String label) {
+  digital('Digital'),
+  editorial('Editorial'),
+  analog('Analog'),
+  stacked('Stacked'),
+  word('Word'),
+}
+
+/// Visual layout styles supported by [DigitalClockSettings].
+enum DigitalClockStyle {
+  digital,
+  editorial,
+  stacked,
+}
+
 /// Base configuration options for clock tiles.
 ///
 /// Sealed so each clock capability set only exposes settings it supports.
@@ -11,8 +27,51 @@ sealed class ClockSettings {
   /// Discriminator identifying this [ClockSettings] subtype in serialized form.
   String get type;
 
+  /// Active clock face variant represented by these settings.
+  ClockVariant get variant;
+
   /// Whether seconds should be displayed on the clock face.
   bool get showSeconds;
+
+  /// Returns a [ClockSettings] instance for [target], preserving compatible
+  /// options from the current settings.
+  ClockSettings withVariant(ClockVariant target) {
+    final timeFormat = switch (this) {
+      DigitalClockSettings(:final timeFormat) => timeFormat,
+      WordClockSettings(:final timeFormat) => timeFormat,
+      AnalogClockSettings() => TimeFormat.standard,
+    };
+    final showAmPm = switch (this) {
+      DigitalClockSettings(:final showAmPm) => showAmPm,
+      _ => true,
+    };
+
+    return switch (target) {
+      .digital => DigitalClockSettings(
+        style: .digital,
+        timeFormat: timeFormat,
+        showSeconds: showSeconds,
+        showAmPm: showAmPm,
+      ),
+      .editorial => DigitalClockSettings(
+        style: .editorial,
+        timeFormat: timeFormat,
+        showSeconds: showSeconds,
+        showAmPm: showAmPm,
+      ),
+      .stacked => DigitalClockSettings(
+        style: .stacked,
+        timeFormat: timeFormat,
+        showSeconds: showSeconds,
+        showAmPm: showAmPm,
+      ),
+      .analog => AnalogClockSettings(showSeconds: showSeconds),
+      .word => WordClockSettings(
+        timeFormat: timeFormat,
+        showSeconds: showSeconds,
+      ),
+    };
+  }
 
   /// Serializes this subtype's fields to a map for dynamic settings UI
   /// generation.
@@ -39,11 +98,9 @@ sealed class ClockSettings {
 }
 
 /// Configuration for digital, editorial, and stacked clock faces.
-@equatable
-@copyWith
-@serialize
-@deserialize
+@dataClass
 final class const DigitalClockSettings({
+  final DigitalClockStyle style = .digital,
   final TimeFormat timeFormat = .standard,
   @override final bool showSeconds = false,
   final bool showAmPm = true,
@@ -55,6 +112,16 @@ final class const DigitalClockSettings({
   static final _time24 = DateFormat('HH:mm');
   static final _time24WithSeconds = DateFormat('HH:mm:ss');
   static final _amPm = DateFormat('a');
+
+  @override
+  String get type => typeKey;
+
+  @override
+  ClockVariant get variant => switch (style) {
+    .digital => .digital,
+    .editorial => .editorial,
+    .stacked => .stacked,
+  };
 
   /// Formats [time] according to [timeFormat] and [showSeconds].
   String formatTime(DateTime time) => switch ((timeFormat, showSeconds)) {
@@ -72,10 +139,8 @@ final class const DigitalClockSettings({
   }
 
   @override
-  String get type => typeKey;
-
-  @override
   Map<String, dynamic> toMap() => {
+    'style': style.name,
     'timeFormat': timeFormat.name,
     'showSeconds': showSeconds,
     'showAmPm': showAmPm,
@@ -83,6 +148,9 @@ final class const DigitalClockSettings({
 
   factory DigitalClockSettings.fromMap(Map<String, dynamic> map) =>
       DigitalClockSettings(
+        style: map['style'] is String
+            ? DigitalClockStyle.values.byName(map['style'] as String)
+            : .digital,
         timeFormat: map['timeFormat'] is String
             ? TimeFormat.values.byName(map['timeFormat'] as String)
             : .standard,
@@ -91,26 +159,29 @@ final class const DigitalClockSettings({
       );
 
   @override
-  int get hashCode => Object.hash(timeFormat, showSeconds, showAmPm);
+  int get hashCode => Object.hash(style, timeFormat, showSeconds, showAmPm);
 
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       other is DigitalClockSettings &&
+          style == other.style &&
           timeFormat == other.timeFormat &&
           showSeconds == other.showSeconds &&
           showAmPm == other.showAmPm;
 
   @override
   String toString() =>
-      'DigitalClockSettings(timeFormat: $timeFormat, '
+      'DigitalClockSettings(style: $style, timeFormat: $timeFormat, '
       'showSeconds: $showSeconds, showAmPm: $showAmPm)';
 
   DigitalClockSettings copyWith({
+    DigitalClockStyle? style,
     TimeFormat? timeFormat,
     bool? showSeconds,
     bool? showAmPm,
   }) => DigitalClockSettings(
+    style: style ?? this.style,
     timeFormat: timeFormat ?? this.timeFormat,
     showSeconds: showSeconds ?? this.showSeconds,
     showAmPm: showAmPm ?? this.showAmPm,
@@ -118,10 +189,7 @@ final class const DigitalClockSettings({
 }
 
 /// Configuration for the analog clock face.
-@equatable
-@copyWith
-@serialize
-@deserialize
+@dataClass
 final class const AnalogClockSettings({
   @override final bool showSeconds = false,
 }) extends ClockSettings {
@@ -129,6 +197,9 @@ final class const AnalogClockSettings({
 
   @override
   String get type => typeKey;
+
+  @override
+  ClockVariant get variant => .analog;
 
   @override
   Map<String, dynamic> toMap() => {
@@ -157,10 +228,7 @@ final class const AnalogClockSettings({
 }
 
 /// Configuration for the word clock face.
-@equatable
-@copyWith
-@serialize
-@deserialize
+@dataClass
 final class const WordClockSettings({
   final TimeFormat timeFormat = .standard,
   @override final bool showSeconds = false,
@@ -169,6 +237,9 @@ final class const WordClockSettings({
 
   @override
   String get type => typeKey;
+
+  @override
+  ClockVariant get variant => .word;
 
   @override
   Map<String, dynamic> toMap() => {

@@ -7,7 +7,6 @@ import 'package:noct/core/clock/clock_service.dart';
 import 'package:noct/core/di/di.dart';
 import 'package:noct/core/layout/tile_controller.dart';
 import 'package:noct/features/clock/clock.dart';
-import 'package:noct/features/clock/clock_faces.dart';
 import 'package:noct/features/clock/clock_settings.dart';
 import 'package:noct/features/date/date_settings.dart';
 import 'package:noct/features/date/date_tiles.dart';
@@ -67,12 +66,7 @@ void main() {
           builder: (_, state) => switch (state) {
             CircuitReady() => MaterialApp(
               home: Scaffold(
-                body: ClockTile<DigitalClockSettings>(
-                  controller: tileController,
-                  initialSettings: const DigitalClockSettings(),
-                  faceBuilder: (settings) =>
-                      DigitalClockFace(settings: settings),
-                ),
+                body: ClockTile(controller: tileController),
               ),
             ),
             _ => const SizedBox.shrink(),
@@ -102,7 +96,7 @@ void main() {
     },
   );
 
-  testWidgets('AnalogClockTile settings only expose supported options', (
+  testWidgets('ClockTile switches variants and only shows supported options', (
     tester,
   ) async {
     final clockService = _FakeClockService(DateTime(2026, 12, 18, 14, 5, 9));
@@ -117,10 +111,9 @@ void main() {
         builder: (_, state) => switch (state) {
           CircuitReady() => MaterialApp(
             home: Scaffold(
-              body: ClockTile<AnalogClockSettings>(
+              body: ClockTile(
                 controller: tileController,
                 initialSettings: const AnalogClockSettings(),
-                faceBuilder: (settings) => AnalogClockFace(settings: settings),
               ),
             ),
           ),
@@ -136,6 +129,14 @@ void main() {
     expect(find.text('Show seconds'), findsOneWidget);
     expect(find.text('12-Hour'), findsNothing);
     expect(find.text('Show AM / PM'), findsNothing);
+
+    await tester.tap(find.text('Word'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('12-Hour'), findsOneWidget);
+    expect(find.text('Show seconds'), findsOneWidget);
+    expect(find.text('Show AM / PM'), findsNothing);
+    expect(find.text('five past two'), findsOneWidget);
 
     tileController.dispose();
     await clockService.dispose();

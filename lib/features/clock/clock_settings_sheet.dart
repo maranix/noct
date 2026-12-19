@@ -2,7 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:noct/core/clock/clock_service.dart';
 import 'package:noct/features/clock/clock_settings.dart';
 
-/// Bottom sheet for configuring a clock tile's supported options.
+/// Bottom sheet for switching clock variants and configuring options supported
+/// by the active [ClockSettings] subtype.
 final class const ClockSettingsSheet({
   super.key,
   required final ClockSettings initialSettings,
@@ -19,6 +20,13 @@ class _ClockSettingsSheetState extends State<ClockSettingsSheet> {
   void initState() {
     super.initState();
     _settings = widget.initialSettings;
+  }
+
+  void _selectVariant(ClockVariant variant) {
+    if (_settings.variant == variant) return;
+    final next = _settings.withVariant(variant);
+    setState(() => _settings = next);
+    widget.onChanged(next);
   }
 
   void _updateField(String key, dynamic value) {
@@ -42,10 +50,22 @@ class _ClockSettingsSheetState extends State<ClockSettingsSheet> {
         child: Column(
           mainAxisSize: .min,
           crossAxisAlignment: .stretch,
-          spacing: 8,
+          spacing: 12,
           children: [
             Text('Clock Settings', style: textTheme.titleLarge),
-            const SizedBox(height: 4),
+            Text('Face', style: textTheme.labelLarge),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final variant in ClockVariant.values)
+                  ChoiceChip(
+                    label: Text(variant.label),
+                    selected: _settings.variant == variant,
+                    onSelected: (_) => _selectVariant(variant),
+                  ),
+              ],
+            ),
             _ClockSettingsBuilder(
               settingsMap: _settings.toMap(),
               onFieldChanged: _updateField,
@@ -70,6 +90,7 @@ final class const _ClockSettingsBuilder({
 
     for (final entry in settingsMap.entries) {
       final control = switch (entry.key) {
+        'style' => null,
         'timeFormat' => SegmentedButton<TimeFormat>(
           segments: const [
             ButtonSegment(value: .standard, label: Text('12-Hour')),

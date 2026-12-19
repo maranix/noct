@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:noct/features/clock/clock_faces.dart';
 import 'package:noct/features/clock/clock_settings.dart';
+import 'package:noct/features/clock/clock_utils.dart';
 
 void main() {
   group('DigitalClockSettings', () {
@@ -52,6 +52,7 @@ void main() {
   group('ClockSettings serialization', () {
     test('round-trips all sealed subtypes via toJson/fromJson', () {
       const digital = DigitalClockSettings(
+        style: .stacked,
         timeFormat: .military,
         showSeconds: true,
         showAmPm: false,
@@ -65,6 +66,35 @@ void main() {
       expect(ClockSettings.fromJson(digital.toJson()), digital);
       expect(ClockSettings.fromJson(analog.toJson()), analog);
       expect(ClockSettings.fromJson(word.toJson()), word);
+    });
+
+    test('preserves compatible options when switching variants', () {
+      const initial = DigitalClockSettings(
+        style: .digital,
+        timeFormat: .military,
+        showSeconds: true,
+        showAmPm: false,
+      );
+
+      final analog = initial.withVariant(.analog);
+      expect(analog, const AnalogClockSettings(showSeconds: true));
+
+      final word = initial.withVariant(.word);
+      expect(
+        word,
+        const WordClockSettings(timeFormat: .military, showSeconds: true),
+      );
+
+      final editorial = initial.withVariant(.editorial);
+      expect(
+        editorial,
+        const DigitalClockSettings(
+          style: .editorial,
+          timeFormat: .military,
+          showSeconds: true,
+          showAmPm: false,
+        ),
+      );
     });
 
     test('throws ArgumentError on unknown type', () {

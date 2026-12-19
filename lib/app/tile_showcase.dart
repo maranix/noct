@@ -47,12 +47,7 @@ final class const TileShowcase({
   }
 
   IconData _iconForTile(Tile tile) => switch (tile) {
-    .digitalClock => Icons.schedule_rounded,
-    .editorialClock => Icons.menu_book_rounded,
-    .analogClock => Icons.access_time_rounded,
-    .stackedClock => Icons.view_agenda_rounded,
-    .wordClock => Icons.text_fields_rounded,
-    .day => Icons.today_rounded,
+    .clock => Icons.schedule_rounded,
     .date => Icons.calendar_month_rounded,
   };
 }

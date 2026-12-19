@@ -4,56 +4,44 @@ import 'package:material_ui/material_ui.dart';
 import 'package:noct/core/clock/clock_service.dart';
 import 'package:noct/core/layout/tile_controller.dart';
 import 'package:noct/features/clock/bloc/clock_cubit.dart';
+import 'package:noct/features/clock/clock_faces.dart';
 import 'package:noct/features/clock/clock_settings.dart';
 import 'package:noct/features/clock/clock_settings_sheet.dart';
 
-typedef ClockFaceBuilder<T extends ClockSettings> = Widget Function(T settings);
-
-/// Clock tile with per-tile [ClockSettings] configured via [TileController].
-final class const ClockTile<T extends ClockSettings>({
+/// Clock tile whose face variant and formatting are configured via
+/// [ClockSettings] and [TileController].
+final class const ClockTile({
   super.key,
   required final TileController controller,
-  required final T initialSettings,
-  required final ClockFaceBuilder<T> faceBuilder,
+  final ClockSettings initialSettings = const DigitalClockSettings(),
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return CircuitBuilder<ClockService>(
       builder: (context, clock) => BlocProvider(
         create: (_) => ClockCubit(clock)..startTicker(),
-        child: _ClockTileRenderer<T>(controller, initialSettings, faceBuilder),
+        child: _ClockTileRenderer(controller, initialSettings),
       ),
     );
   }
 }
 
-final class const _ClockTileRenderer<T extends ClockSettings>(
+final class const _ClockTileRenderer(
   final TileController controller,
-  final T initialSettings,
-  final ClockFaceBuilder<T> faceBuilder,
+  final ClockSettings initialSettings,
 ) extends StatefulWidget {
   @override
-  State<_ClockTileRenderer<T>> createState() => _ClockTileRendererState<T>();
+  State<_ClockTileRenderer> createState() => _ClockTileRendererState();
 }
 
-class _ClockTileRendererState<T extends ClockSettings>
-    extends State<_ClockTileRenderer<T>> {
-  late T _settings;
+class _ClockTileRendererState extends State<_ClockTileRenderer> {
+  late ClockSettings _settings;
 
   @override
   void initState() {
     super.initState();
     _settings = widget.initialSettings;
     widget.controller.registerActionCallback('settings', _openSettings);
-  }
-
-  @override
-  void didUpdateWidget(covariant _ClockTileRenderer<T> oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.initialSettings.runtimeType !=
-        widget.initialSettings.runtimeType) {
-      _settings = widget.initialSettings;
-    }
   }
 
   @override
@@ -69,22 +57,25 @@ class _ClockTileRendererState<T extends ClockSettings>
 
     await showModalBottomSheet<void>(
       context: context,
+      isScrollControlled: true,
       builder: (context) => ClockSettingsSheet(
         initialSettings: _settings,
         onChanged: (next) {
-          final updated = switch (next) {
-            final T typed => typed,
-            _ => null,
-          };
-          if (updated == null) return;
-
-          setState(() => _settings = updated);
-          cubit.updateTickSchedule(updated.showSeconds ? .second : .minute);
+          setState(() => _settings = next);
+          cubit.updateTickSchedule(next.showSeconds ? .second : .minute);
         },
       ),
     );
   }
 
   @override
-  Widget build(BuildContext context) => widget.faceBuilder(_settings);
+  Widget build(BuildContext context) => switch (_settings) {
+    final DigitalClockSettings s => switch (s.style) {
+      .digital => DigitalClockFace(settings: s),
+      .editorial => EditorialClockFace(settings: s),
+      .stacked => StackedClockFace(settings: s),
+    },
+    final AnalogClockSettings s => AnalogClockFace(settings: s),
+    final WordClockSettings s => WordClockFace(settings: s),
+  };
 }

@@ -39,21 +39,21 @@ void main() {
 
   group('LayoutBounds.resolve', () {
     test('resolves a single leaf to full bounds', () {
-      const root = LayoutNode.leaf(Tile.digitalClock);
+      const root = LayoutNode.leaf(Tile.clock);
 
       expect(
         LayoutBounds.resolve(root, LayoutBounds.full),
-        {Tile.digitalClock: LayoutBounds.full},
+        {Tile.clock: LayoutBounds.full},
       );
     });
   });
 
   group('LayoutNode mutations', () {
     test('splitTile splits the targeted leaf into a SplitNode', () {
-      const initial = LayoutNode.leaf(Tile.digitalClock);
+      const initial = LayoutNode.leaf(Tile.clock);
       final twoUp = initial.splitTile(
-        newTile: Tile.analogClock,
-        targetTile: Tile.digitalClock,
+        newTile: Tile.date,
+        targetTile: Tile.clock,
         split: SplitDirection.vertical,
       );
 
@@ -62,34 +62,34 @@ void main() {
         const LayoutNode.split(
           split: SplitDirection.vertical,
           ratio: 0.5,
-          first: LayoutNode.leaf(Tile.digitalClock),
-          second: LayoutNode.leaf(Tile.analogClock),
+          first: LayoutNode.leaf(Tile.clock),
+          second: LayoutNode.leaf(Tile.date),
         ),
       );
     });
 
     test('trySplitTile enforces minWidth and minHeight constraints', () {
-      const tree = LayoutNode.leaf(Tile.digitalClock);
+      const tree = LayoutNode.leaf(Tile.clock);
 
       final valid = tree.trySplitTile(
-        newTile: Tile.analogClock,
-        targetTile: Tile.digitalClock,
+        newTile: Tile.date,
+        targetTile: Tile.clock,
         split: SplitDirection.vertical,
         ratio: 0.5,
       );
       expect(valid, isNotNull);
 
       final tooNarrow = tree.trySplitTile(
-        newTile: Tile.analogClock,
-        targetTile: Tile.digitalClock,
+        newTile: Tile.date,
+        targetTile: Tile.clock,
         split: SplitDirection.vertical,
         ratio: 0.8,
       );
       expect(tooNarrow, isNull);
 
       final tooShort = tree.trySplitTile(
-        newTile: Tile.analogClock,
-        targetTile: Tile.digitalClock,
+        newTile: Tile.date,
+        targetTile: Tile.clock,
         split: SplitDirection.horizontal,
         ratio: 0.8,
       );
@@ -97,8 +97,8 @@ void main() {
     });
 
     test('removeTile returns null when removing the last remaining leaf', () {
-      const tree = LayoutNode.leaf(Tile.digitalClock);
-      expect(tree.removeTile(Tile.digitalClock), isNull);
+      const tree = LayoutNode.leaf(Tile.clock);
+      expect(tree.removeTile(Tile.clock), isNull);
     });
   });
 
@@ -106,7 +106,7 @@ void main() {
     testWidgets('positions a leaf according to resolved bounds', (
       tester,
     ) async {
-      const root = LayoutNode.leaf(Tile.digitalClock);
+      const root = LayoutNode.leaf(Tile.clock);
       final resolved = LayoutBounds.resolve(root, .full);
 
       await tester.pumpWidget(
@@ -119,8 +119,8 @@ void main() {
               child: LayoutNodeRenderer(
                 tileBoundsMap: resolved,
                 tileChildrenMap: {
-                  Tile.digitalClock: SizedBox.expand(
-                    child: Text(Tile.digitalClock.title),
+                  Tile.clock: SizedBox.expand(
+                    child: Text(Tile.clock.title),
                   ),
                 },
               ),
@@ -130,7 +130,7 @@ void main() {
       );
 
       expect(
-        tester.getRect(find.byKey(const ValueKey(Tile.digitalClock))),
+        tester.getRect(find.byKey(const ValueKey(Tile.clock))),
         const Rect.fromLTWH(0, 0, 800, 400),
       );
     });
