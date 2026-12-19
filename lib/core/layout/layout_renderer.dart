@@ -21,7 +21,6 @@ final class const LayoutNodeRenderer({
             );
 
         return Stack(
-          fit: .expand,
           children: [
             for (final (tile, child, bounds) in filtered)
               AnimatedPositioned(

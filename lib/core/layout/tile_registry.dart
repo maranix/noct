@@ -10,7 +10,3 @@ enum Tile(final String title) {
 
   static const all = values;
 }
-
-abstract final class const TileRegistry() {
-  static const all = Tile.all;
-}

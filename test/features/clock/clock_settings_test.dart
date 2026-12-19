@@ -3,11 +3,14 @@ import 'package:noct/features/clock/clock_faces.dart';
 import 'package:noct/features/clock/clock_settings.dart';
 
 void main() {
-  group('ClockSettings', () {
+  group('DigitalClockSettings', () {
     final sample = DateTime(2026, 12, 18, 14, 5, 9);
 
     test('formats 12-hour time without and with seconds', () {
-      const base = ClockSettings(timeFormat: .standard, showSeconds: false);
+      const base = DigitalClockSettings(
+        timeFormat: .standard,
+        showSeconds: false,
+      );
       expect(base.formatTime(sample), '2:05');
 
       final withSeconds = base.copyWith(showSeconds: true);
@@ -15,7 +18,10 @@ void main() {
     });
 
     test('formats 24-hour time without and with seconds', () {
-      const base = ClockSettings(timeFormat: .military, showSeconds: false);
+      const base = DigitalClockSettings(
+        timeFormat: .military,
+        showSeconds: false,
+      );
       expect(base.formatTime(sample), '14:05');
 
       final withSeconds = base.copyWith(showSeconds: true);
@@ -23,14 +29,49 @@ void main() {
     });
 
     test('formats AM/PM only in 12-hour mode when enabled', () {
-      const standardOn = ClockSettings(timeFormat: .standard, showAmPm: true);
+      const standardOn = DigitalClockSettings(
+        timeFormat: .standard,
+        showAmPm: true,
+      );
       expect(standardOn.formatAmPm(sample), 'PM');
 
-      const standardOff = ClockSettings(timeFormat: .standard, showAmPm: false);
+      const standardOff = DigitalClockSettings(
+        timeFormat: .standard,
+        showAmPm: false,
+      );
       expect(standardOff.formatAmPm(sample), isNull);
 
-      const military = ClockSettings(timeFormat: .military, showAmPm: true);
+      const military = DigitalClockSettings(
+        timeFormat: .military,
+        showAmPm: true,
+      );
       expect(military.formatAmPm(sample), isNull);
+    });
+  });
+
+  group('ClockSettings serialization', () {
+    test('round-trips all sealed subtypes via toJson/fromJson', () {
+      const digital = DigitalClockSettings(
+        timeFormat: .military,
+        showSeconds: true,
+        showAmPm: false,
+      );
+      const analog = AnalogClockSettings(showSeconds: true);
+      const word = WordClockSettings(
+        timeFormat: .military,
+        showSeconds: true,
+      );
+
+      expect(ClockSettings.fromJson(digital.toJson()), digital);
+      expect(ClockSettings.fromJson(analog.toJson()), analog);
+      expect(ClockSettings.fromJson(word.toJson()), word);
+    });
+
+    test('throws ArgumentError on unknown type', () {
+      expect(
+        () => ClockSettings.fromJson({'type': 'unknown'}),
+        throwsArgumentError,
+      );
     });
   });
 

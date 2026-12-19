@@ -6,6 +6,8 @@ import 'package:noct/core/layout/tile_controller.dart';
 import 'package:noct/core/layout/tile_registry.dart';
 import 'package:noct/features/clock/clock.dart';
 import 'package:noct/features/clock/clock_faces.dart';
+import 'package:noct/features/clock/clock_settings.dart';
+import 'package:noct/features/date/date_settings.dart';
 import 'package:noct/features/date/date_tiles.dart';
 import 'package:noct/features/home/home.dart';
 import 'package:noct/features/settings/settings_screen.dart';
@@ -60,27 +62,38 @@ final class const NoctApp({super.key, required final List<CircuitWire> wires})
     Tile tile,
     TileController controller,
   ) => switch (tile) {
-    .digitalClock => ClockTile(
+    .digitalClock => ClockTile<DigitalClockSettings>(
       controller: controller,
+      initialSettings: const DigitalClockSettings(),
       faceBuilder: (settings) => DigitalClockFace(settings: settings),
     ),
-    .editorialClock => ClockTile(
+    .editorialClock => ClockTile<DigitalClockSettings>(
       controller: controller,
+      initialSettings: const DigitalClockSettings(),
       faceBuilder: (settings) => EditorialClockFace(settings: settings),
     ),
-    .analogClock => ClockTile(
+    .analogClock => ClockTile<AnalogClockSettings>(
       controller: controller,
+      initialSettings: const AnalogClockSettings(),
       faceBuilder: (settings) => AnalogClockFace(settings: settings),
     ),
-    .stackedClock => ClockTile(
+    .stackedClock => ClockTile<DigitalClockSettings>(
       controller: controller,
+      initialSettings: const DigitalClockSettings(),
       faceBuilder: (settings) => StackedClockFace(settings: settings),
     ),
-    .wordClock => ClockTile(
+    .wordClock => ClockTile<WordClockSettings>(
       controller: controller,
+      initialSettings: const WordClockSettings(),
       faceBuilder: (settings) => WordClockFace(settings: settings),
     ),
-    .day => const DayTile(),
-    .date => const DateTile(),
+    .day => DateTile(
+      controller: controller,
+      initialSettings: DateSettings.dayDefault,
+    ),
+    .date => DateTile(
+      controller: controller,
+      initialSettings: DateSettings.dateDefault,
+    ),
   };
 }

@@ -9,7 +9,7 @@ import 'package:noct/features/clock/clock_settings.dart';
 /// Clean digital clock face using tabular figures and optional AM/PM.
 final class const DigitalClockFace({
   super.key,
-  required final ClockSettings settings,
+  required final DigitalClockSettings settings,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
@@ -51,7 +51,7 @@ final class const DigitalClockFace({
 /// Editorial serif clock face using Playfair Display.
 final class const EditorialClockFace({
   super.key,
-  required final ClockSettings settings,
+  required final DigitalClockSettings settings,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
@@ -91,7 +91,7 @@ final class const EditorialClockFace({
 /// Analog clock face with custom-painted dial and hands.
 final class const AnalogClockFace({
   super.key,
-  required final ClockSettings settings,
+  required final AnalogClockSettings settings,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
@@ -217,7 +217,7 @@ final class _AnalogClockPainter extends CustomPainter {
 /// Stacked bedside clock face with hours above minutes.
 final class const StackedClockFace({
   super.key,
-  required final ClockSettings settings,
+  required final DigitalClockSettings settings,
 }) extends StatelessWidget {
   static final _hour12 = DateFormat('hh');
   static final _hour24 = DateFormat('HH');
@@ -280,7 +280,7 @@ final class const StackedClockFace({
 /// Minimalist word clock face expressing the time in English phrases.
 final class const WordClockFace({
   super.key,
-  required final ClockSettings settings,
+  required final WordClockSettings settings,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
